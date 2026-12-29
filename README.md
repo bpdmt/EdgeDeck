@@ -1,5 +1,7 @@
 # EdgeDeck · 魔搭 AI 公开赛 2027 课题 7.2 预研
 
+> GitHub：https://github.com/bpdmt/EdgeDeck ｜ 魔搭：https://modelscope.cn/models/bpdmtcc/EdgeDeck
+
 课题：**7.2 面向 AI 桌面的 LiteRT 多 Agent 并发推理服务与端云协同**
 目标：在 LiteRT-LM 之上构建本地服务层（连续批处理、多子 Agent 并发、共享前缀 KV 缓存、端云混合路由）+ 可复现的 Agentic 评测基准。
 

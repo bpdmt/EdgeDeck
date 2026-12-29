@@ -1,7 +1,7 @@
 # EdgeDeck · 参赛说明（魔搭 AI 公开赛 2027）
 
 - 课题：**7.2 面向 AI 桌面的 LiteRT 多 Agent 并发推理服务与端云协同**
-- 仓库：GitHub `https://github.com/bpdmt/EdgeDeck`（本文件所在仓库）；魔搭侧镜像/创空间：待创建后回填
+- 仓库：GitHub `https://github.com/bpdmt/EdgeDeck` ｜ 魔搭 `https://modelscope.cn/models/bpdmtcc/EdgeDeck`（两边同步镜像、互相附链接）
 - 定位：在 LiteRT-LM 之上补齐桌面侧「连续批处理、多子 Agent 并发、共享前缀 KV 缓存、端云混合路由」的本地推理服务层，并配套可复现 benchmark 与回归脚本
 
 ## 一、题目要求的映射

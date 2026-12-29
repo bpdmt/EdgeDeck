@@ -100,8 +100,8 @@
     },
     {
       "id": "T17",
-      "title": "魔搭侧镜像仓库并与 GitHub 互附链接（需用户提供魔搭 API token 或网页端新建仓库）",
-      "status": "pending_user",
+      "title": "魔搭镜像仓库 bpdmtcc/EdgeDeck 已创建并上传，README/SUBMISSION 互附 GitHub 与魔搭链接",
+      "status": "done",
       "priority": 2
     },
     {
