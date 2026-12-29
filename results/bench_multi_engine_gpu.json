@@ -1,0 +1,107 @@
+{
+  "ts": "2026-12-30 04:57:00",
+  "results": [
+    {
+      "engines": 1,
+      "backend": "gpu",
+      "tasks": 4,
+      "load_s": 2.99,
+      "wall_s": 1.401,
+      "avg_task_s": 0.35,
+      "per_engine": [
+        [
+          {
+            "prompt": "什么是 KV 缓存？",
+            "s": 0.505,
+            "chars": 61
+          },
+          {
+            "prompt": "什么是前缀共享？",
+            "s": 0.307,
+            "chars": 52
+          },
+          {
+            "prompt": "什么是任务队列？",
+            "s": 0.226,
+            "chars": 39
+          },
+          {
+            "prompt": "什么是端云协同？",
+            "s": 0.363,
+            "chars": 62
+          }
+        ]
+      ]
+    },
+    {
+      "engines": 2,
+      "backend": "gpu",
+      "tasks": 4,
+      "load_s": 4.24,
+      "wall_s": 1.213,
+      "avg_task_s": 0.576,
+      "per_engine": [
+        [
+          {
+            "prompt": "什么是 KV 缓存？",
+            "s": 0.707,
+            "chars": 61
+          },
+          {
+            "prompt": "什么是任务队列？",
+            "s": 0.382,
+            "chars": 39
+          }
+        ],
+        [
+          {
+            "prompt": "什么是前缀共享？",
+            "s": 0.69,
+            "chars": 52
+          },
+          {
+            "prompt": "什么是端云协同？",
+            "s": 0.523,
+            "chars": 62
+          }
+        ]
+      ]
+    },
+    {
+      "engines": 3,
+      "backend": "gpu",
+      "tasks": 4,
+      "load_s": 5.44,
+      "wall_s": 1.201,
+      "avg_task_s": 0.663,
+      "per_engine": [
+        [
+          {
+            "prompt": "什么是 KV 缓存？",
+            "s": 0.814,
+            "chars": 61
+          },
+          {
+            "prompt": "什么是端云协同？",
+            "s": 0.386,
+            "chars": 62
+          }
+        ],
+        [
+          {
+            "prompt": "什么是前缀共享？",
+            "s": 0.795,
+            "chars": 52
+          }
+        ],
+        [
+          {
+            "prompt": "什么是任务队列？",
+            "s": 0.659,
+            "chars": 39
+          }
+        ]
+      ]
+    }
+  ]
+}
