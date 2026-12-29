@@ -1,0 +1,215 @@
+{
+  "ts": "2026-12-30 04:47:12",
+  "model": "gemma-4-E2B-it.litertlm",
+  "system": "你是本地桌面 Agent 系统。回答必须简洁，不超过两句话。",
+  "prompts": [
+    "什么是 KV 缓存？",
+    "什么是前缀共享？",
+    "什么是任务队列？",
+    "什么是端云协同？"
+  ],
+  "results": [
+    {
+      "mode": "cpu/serial_full_recompute",
+      "n": 4,
+      "wall_s": 10.332,
+      "avg_total_s": 2.583,
+      "avg_prefill_s": 0.287,
+      "avg_decode_s": 2.296,
+      "rows": [
+        {
+          "prefill_s": 0.299,
+          "decode_s": 2.08,
+          "total_s": 2.379,
+          "chars": 67
+        },
+        {
+          "prefill_s": 0.26,
+          "decode_s": 2.079,
+          "total_s": 2.34,
+          "chars": 58
+        },
+        {
+          "prefill_s": 0.291,
+          "decode_s": 2.051,
+          "total_s": 2.342,
+          "chars": 60
+        },
+        {
+          "prefill_s": 0.297,
+          "decode_s": 2.974,
+          "total_s": 3.271,
+          "chars": 79
+        }
+      ],
+      "load_s": 0.21
+    },
+    {
+      "mode": "cpu/prefix_clone",
+      "n": 4,
+      "wall_s": 9.648,
+      "avg_total_s": 2.333,
+      "avg_prefill_s": 0.262,
+      "avg_decode_s": 2.071,
+      "rows": [
+        {
+          "prefill_s": 0.312,
+          "decode_s": 2.506,
+          "total_s": 2.819,
+          "chars": 78
+        },
+        {
+          "prefill_s": 0.209,
+          "decode_s": 1.583,
+          "total_s": 1.792,
+          "chars": 56
+        },
+        {
+          "prefill_s": 0.233,
+          "decode_s": 1.35,
+          "total_s": 1.583,
+          "chars": 38
+        },
+        {
+          "prefill_s": 0.292,
+          "decode_s": 2.847,
+          "total_s": 3.138,
+          "chars": 83
+        }
+      ],
+      "load_s": 0.21,
+      "base_prefill_s": 0.316
+    },
+    {
+      "mode": "cpu/queue3_prefix",
+      "n": 3,
+      "wall_s": 6.185,
+      "avg_total_s": 1.973,
+      "avg_prefill_s": 0.234,
+      "avg_decode_s": 1.739,
+      "rows": [
+        {
+          "prefill_s": 0.258,
+          "decode_s": 2.382,
+          "total_s": 2.64,
+          "chars": 78
+        },
+        {
+          "prefill_s": 0.217,
+          "decode_s": 1.65,
+          "total_s": 1.867,
+          "chars": 56
+        },
+        {
+          "prefill_s": 0.227,
+          "decode_s": 1.185,
+          "total_s": 1.411,
+          "chars": 38
+        }
+      ],
+      "load_s": 0.21,
+      "note": "3 任务排队+前缀复用"
+    },
+    {
+      "mode": "gpu/serial_full_recompute",
+      "n": 4,
+      "wall_s": 1.389,
+      "avg_total_s": 0.347,
+      "avg_prefill_s": 0.026,
+      "avg_decode_s": 0.322,
+      "rows": [
+        {
+          "prefill_s": 0.082,
+          "decode_s": 0.479,
+          "total_s": 0.561,
+          "chars": 62
+        },
+        {
+          "prefill_s": 0.007,
+          "decode_s": 0.246,
+          "total_s": 0.253,
+          "chars": 44
+        },
+        {
+          "prefill_s": 0.008,
+          "decode_s": 0.208,
+          "total_s": 0.216,
+          "chars": 35
+        },
+        {
+          "prefill_s": 0.006,
+          "decode_s": 0.353,
+          "total_s": 0.359,
+          "chars": 61
+        }
+      ],
+      "load_s": 4.52
+    },
+    {
+      "mode": "gpu/prefix_clone",
+      "n": 4,
+      "wall_s": 1.254,
+      "avg_total_s": 0.312,
+      "avg_prefill_s": 0.009,
+      "avg_decode_s": 0.302,
+      "rows": [
+        {
+          "prefill_s": 0.007,
+          "decode_s": 0.324,
+          "total_s": 0.331,
+          "chars": 61
+        },
+        {
+          "prefill_s": 0.012,
+          "decode_s": 0.301,
+          "total_s": 0.313,
+          "chars": 52
+        },
+        {
+          "prefill_s": 0.01,
+          "decode_s": 0.222,
+          "total_s": 0.233,
+          "chars": 39
+        },
+        {
+          "prefill_s": 0.009,
+          "decode_s": 0.362,
+          "total_s": 0.371,
+          "chars": 62
+        }
+      ],
+      "load_s": 4.52,
+      "base_prefill_s": 0.006
+    },
+    {
+      "mode": "gpu/queue3_prefix",
+      "n": 3,
+      "wall_s": 0.879,
+      "avg_total_s": 0.291,
+      "avg_prefill_s": 0.01,
+      "avg_decode_s": 0.282,
+      "rows": [
+        {
+          "prefill_s": 0.009,
+          "decode_s": 0.324,
+          "total_s": 0.333,
+          "chars": 61
+        },
+        {
+          "prefill_s": 0.011,
+          "decode_s": 0.302,
+          "total_s": 0.313,
+          "chars": 52
+        },
+        {
+          "prefill_s": 0.009,
+          "decode_s": 0.219,
+          "total_s": 0.228,
+          "chars": 39
+        }
+      ],
+      "load_s": 4.52,
+      "note": "3 任务排队+前缀复用"
+    }
+  ]
+}
