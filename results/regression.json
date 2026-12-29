@@ -1,0 +1,29 @@
+{
+  "ts": "2026-12-30 04:57:27",
+  "checks": {
+    "compile": true,
+    "auto_short_local": true,
+    "auto_long_cloud": true,
+    "cloud_stream_deltas": true,
+    "stats_routing": true
+  },
+  "backend": "gpu",
+  "cloud_stream": {
+    "deltas": 7,
+    "provider": "cloud",
+    "ttft_s": 0.031
+  },
+  "routing": {
+    "default": "auto",
+    "cloud_configured": true,
+    "cloud_model": "mock-cloud",
+    "cloud_threshold_chars": 300,
+    "cloud_fallback": true,
+    "counts": {
+      "local": 1,
+      "cloud": 2,
+      "cloud_fallback": 0
+    }
+  },
+  "pass": true
+}
