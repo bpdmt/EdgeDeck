@@ -1,0 +1,47 @@
+# EdgeDeck · 参赛说明（魔搭 AI 公开赛 2027）
+
+- 课题：**7.2 面向 AI 桌面的 LiteRT 多 Agent 并发推理服务与端云协同**
+- 仓库：GitHub `https://github.com/bpdmt/EdgeDeck`（本文件所在仓库）；魔搭侧镜像/创空间：待创建后回填
+- 定位：在 LiteRT-LM 之上补齐桌面侧「连续批处理、多子 Agent 并发、共享前缀 KV 缓存、端云混合路由」的本地推理服务层，并配套可复现 benchmark 与回归脚本
+
+## 一、题目要求的映射
+
+| 题目要求 | EdgeDeck 现状 | 证据 |
+|---|---|---|
+| 本地服务层 | 标准库 HTTP 服务（OpenAI 兼容 + 原生 API + SSE 流式） | `edge_deck/server.py` |
+| 连续批处理 / 多子 Agent 并发 | 优先级任务池（小顶堆）+ worker 并发队列 + 每 Agent 统计；实测 LiteRT-LM 原生串行（含内置 serve），服务层用队列+前缀缓存+云端溢出补 | `tasks/task_pool.json` T5/T10/T13 |
+| 共享前缀 KV 缓存 | system 前缀 SHA256 → 已 prefill 母本 Session（LRU）；命中后 clone 复用 KV | `PrefixKVCache`；benchmark 见下 |
+| 端云混合路由 | `auto/local/cloud`；长上下文（≥300 字）→ 云端、本地排队 ≥2 → 立即溢出云端（独立线程）、失败自动回退本地；云端支持 SSE 流式转发 | `scripts/test_routing.py`、`scripts/test_overflow.py` |
+| 可复现 Agentic 评测基准 | 长前缀值班手册 QA + 多任务队列跑分 + E2B/E4B 质量对照 | `scripts/bench_pool.py`、`scripts/eval_quality.py` |
+
+## 二、关键实测数据（2026-12-30，Windows 11 / RTX 5060 Ti 16GB / Python 3.12）
+
+- **前缀复用**：900 字 system 前缀 CPU prefill 1.562s，任务池前缀命中率 3/4；GPU prefill 0.069s
+- **四档对比**：CPU 平均 2.58s/题 → GPU 平均 0.35s/题（约 7 倍）；结果 `results/bench_compare.json`
+- **任务池**：优先级插队、取消、排队语义验证通过（t0001→t0004(p1)→t0002→t0003，t0005 cancelled）
+- **SSE 流式**：GPU 首次 TTFT 0.328s，同前缀第 2 次 0.052s，OpenAI `stream=true` TTFT 0.017s
+- **端云路由**：auto 短→local、长→cloud；云端 SSE 7 delta；云端不可达自动回退 local；4 并发触发溢出 cloud
+- **多 Engine 并行**：1/2/3 实例墙钟 1.40/1.21/1.20s，单任务反而变慢 → 保持 1 Engine + 云端溢出
+- **质量评测**：ALM-2003 手册 5 题 + 1 题超范围拒答，E2B 与 E4B 均 5/6，E2B 加载快 4.7 倍
+
+## 三、复现步骤
+
+```powershell
+# 1) 环境
+uv venv --python 3.12 .venv
+uv pip install --python .venv\Scripts\python.exe -r requirements.txt
+# 2) 模型（魔搭）
+curl.exe -L -C - -o models\gemma-4-E2B-it.litertlm `
+  https://www.modelscope.cn/models/litert-community/gemma-4-E2B-it-litert-lm/resolve/master/gemma-4-E2B-it.litertlm
+# 3) 启动控制台（默认 CPU，GPU 用 set EDGE_BACKEND=gpu）
+.venv\Scripts\python.exe -m edge_deck.server
+# 4) 回归（另开终端，另起 mock 云端可选）
+.venv\Scripts\python.exe scripts\mock_cloud.py
+.venv\Scripts\python.exe scripts\run_regression.py
+```
+
+## 四、赛期 3 个月计划
+
+1. **第 1 月**：连续批处理真落地（评估 LiteRT-LM C++ batch 接口 / 多 session 并行 / 抢占与公平调度），补齐 token-level 统计与评测口径
+2. **第 2 月**：端云协同增强（云端流式、预算/延迟动态路由、断网降级）、桌面 UI 完整化（任务池/资源面板/流式）
+3. **第 3 月**：Agentic 评测基准固化（多轮工具调用、检索问答、长上下文）、文档/复现脚本/演示视频收口
