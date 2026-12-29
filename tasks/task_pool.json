@@ -16,6 +16,8 @@
     {"id": "T12", "title": "固定回归 scripts/run_regression.py（compile/auto 路由/云端流式/stats）全 PASS", "status": "done", "priority": 2},
     {"id": "T13", "title": "litert-lm serve 内置服务并发对照（实测并发 2 请求仍串行：6.13s / 9.14s）", "status": "done", "priority": 3},
     {"id": "T14", "title": "更强端侧模型质量评测（E2B vs E4B：6 题均 5/6，第 6 题正确拒答；E4B 加载慢 4.7 倍）", "status": "done", "priority": 3},
-    {"id": "T15", "title": "正式提交报名表（截止 2027-01-10 18:00，需补个人主页/组队选项）", "status": "pending_user", "priority": 1}
+    {"id": "T15", "title": "正式提交报名表（截止 2027-01-10 18:00，需补个人主页/组队选项）", "status": "pending_user", "priority": 1},
+    {"id": "T16", "title": "独立开源仓库整理：.gitignore / MIT LICENSE / requirements.txt / SUBMISSION.md，已推送 GitHub 公开仓库 bpdmt/EdgeDeck（main，27 文件）", "status": "done", "priority": 1},
+    {"id": "T17", "title": "魔搭侧镜像仓库并与 GitHub 互附链接（需用户提供魔搭 API token 或网页端新建仓库）", "status": "pending_user", "priority": 2}
   ]
 }
