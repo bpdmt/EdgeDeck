@@ -121,6 +121,24 @@
       "title": "干净环境复现：clone→uv venv→装依赖→起服务 3.23s→/api/chat local 0.379s；pass",
       "status": "done",
       "priority": 2
+    },
+    {
+      "id": "T21",
+      "title": "多 worker 并发落地：singleflight 合并；GPU workers 1/2/4 墙钟 2.094/1.794/1.883s，默认 GPU=2",
+      "status": "done",
+      "priority": 2
+    },
+    {
+      "id": "T22",
+      "title": "token 用量统计：本地 tokenizer 真实 usage（OpenAI 兼容 + stream）+ 云端费用估算；回归已加校验",
+      "status": "done",
+      "priority": 2
+    },
+    {
+      "id": "T23",
+      "title": "3.2 MVP 预研：合成 trace 68 请求 + 回放器 + 块级 KV 仿真器（LRU 命中率 90.4%）；见 Topic32Prep/",
+      "status": "done",
+      "priority": 3
     }
   ]
 }

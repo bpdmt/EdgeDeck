@@ -175,6 +175,22 @@ mock 云端新增 `[SLOW]`（睡 5s）与 `[FAIL]`（返回 500）注入；服�
 
 从 GitHub 干净克隆 `bpdmt/EdgeDeck`（提交 `c45df21`，27 个文件）到临时目录，`uv venv --python 3.12` + `uv pip install -r requirements.txt` 安装成功；以 `EDGE_MODEL` 指向模型（模型不入库）、`EDGE_BACKEND=gpu`、端口 8119 启动服务：3.23s 就绪，加载 1.76s，`/api/chat` 返回 30 字中文回答（local，infer 0.379s），`pass: true`。结果：`results/repro_clean_clone.json`。
 
+## 多 worker 并发落地 + token 用量（T21/T22）
+
+- `PrefixKVCache` 增加 singleflight：并发 miss 同一前缀只 prefill 一次，其余线程等待后命中（`/api/stats.prefix_cache.dedup_waits` 可见合并次数）
+- `EDGE_WORKERS` 默认改为 GPU=2、CPU=1（可用环境变量覆盖）；`scripts/bench_workers.py` 自带服务生命周期，对比 1/2/4 workers（4 条 900+ 字同前缀任务，GPU）：
+
+| workers | 墙钟(s) | 平均总耗时(s) | 最大总耗时(s) | 前缀缓存 | 说明 |
+|---|---|---|---|---|---|
+| 1 | 2.094 | 1.458 | 2.019 | hits 3 / misses 1 | 串行基线 |
+| 2 | 1.794 | 1.274 | 1.761 | hits 3 / misses 1 / dedup 1 | **墙钟 -14%，平均总耗时 -13%，采用为 GPU 默认** |
+| 4 | 1.883 | 1.361 | 1.866 | hits 3 / misses 1 / dedup 3 | 单任务被拉长，不优于 2 |
+
+- token 用量：本地用 `engine.tokenize` 统计 system+prompt 与输出 token；`/api/chat`、`/api/tasks` 的 result 与 `/v1/chat/completions` 的 `usage`（含 stream 最后一块）返回真实 `prompt_tokens/completion_tokens/total_tokens`；`/api/stats.tokens` 累计总量
+- 费用估算：`EDGE_CLOUD_PRICE_IN` / `EDGE_CLOUD_PRICE_OUT`（美元/1M tokens）配置后，云端结果额外返回 `estimated_cost_usd`，本地为 0；`/api/stats.routing.cloud_price_per_1m_usd` 展示单价配置
+- 实测示例：本地问答 usage 18+18=36 tokens；云端长上下文 332+35=367 tokens，按 $1/$2 估算 0.000402 美元
+- 回归已加入 `usage_tokens`、`openai_usage_tokens` 两项检查；默认 2 workers 下 `run_regression.py` 与 `stress_routing.py` 仍全 PASS
+
 ## 下一步
 
 1. 正式提交报名表（T15，pending_user，截止 2027-01-10 18:00）

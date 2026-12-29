@@ -6,9 +6,10 @@
     EDGE_MODEL   模型路径（默认 models/gemma-4-E2B-it.litertlm）
     EDGE_BACKEND cpu | gpu（默认 cpu）
     EDGE_MAX_TOKENS  KV 上限（默认 2048）
-    EDGE_WORKERS  推理 worker / 并发上限（默认 1，LiteRT Session 在单 Engine 内天然串行）
+    EDGE_WORKERS  推理 worker / 并发上限（默认 GPU=2、CPU=1；多 Session 重叠 decode 实测 GPU 收益约 1.5×）
     EDGE_PORT     端口（默认 8099）
     EDGE_PREFIX_CACHE_MAX 前缀 KV 母本上限（默认 8）
+    云端费用估算：EDGE_CLOUD_PRICE_IN / EDGE_CLOUD_PRICE_OUT（美元 / 1M tokens，默认 0）
 API：
     POST /api/tasks            {system,prompt,agent,title,priority,count} 提交任务（count 可一次提交多条）
     GET  /api/tasks            任务池列表（最近 100 条）
@@ -39,7 +40,7 @@ ROOT = Path(__file__).resolve().parents[1]
 MODEL = str(Path(os.environ.get("EDGE_MODEL", ROOT / "models" / "gemma-4-E2B-it.litertlm")).resolve())
 BACKEND = os.environ.get("EDGE_BACKEND", "cpu").lower()
 MAX_TOKENS = int(os.environ.get("EDGE_MAX_TOKENS", "2048"))
-WORKERS = int(os.environ.get("EDGE_WORKERS", "1"))
+WORKERS = int(os.environ.get("EDGE_WORKERS", "2" if BACKEND == "gpu" else "1"))
 PORT = int(os.environ.get("EDGE_PORT", "8099"))
 PREFIX_CACHE_MAX = int(os.environ.get("EDGE_PREFIX_CACHE_MAX", "8"))
 TASK_HISTORY_MAX = 200
@@ -53,6 +54,9 @@ CLOUD_THRESHOLD_CHARS = int(os.environ.get("EDGE_CLOUD_THRESHOLD_CHARS", "300"))
 ROUTE_QUEUE_THRESHOLD = int(os.environ.get("EDGE_ROUTE_QUEUE_THRESHOLD", "2"))
 CLOUD_TIMEOUT_S = float(os.environ.get("EDGE_CLOUD_TIMEOUT_S", "30"))
 CLOUD_FALLBACK = os.environ.get("EDGE_CLOUD_FALLBACK", "1") == "1"
+# 云端费用估算（美元 / 1M tokens；默认 0 表示未配置单价）
+CLOUD_PRICE_IN = float(os.environ.get("EDGE_CLOUD_PRICE_IN", "0"))
+CLOUD_PRICE_OUT = float(os.environ.get("EDGE_CLOUD_PRICE_OUT", "0"))
 
 
 def _text_of(resp_or_msg) -> str:
@@ -64,15 +68,20 @@ def _text_of(resp_or_msg) -> str:
 
 
 class PrefixKVCache:
-    """system 前缀 → 已 prefill 的 Session（KV 状态），命中时 clone 复用。"""
+    """system 前缀 → 已 prefill 的 Session（KV 状态），命中时 clone 复用。
+
+    并发 miss 同一前缀时用 singleflight 合并：只有第一个线程做 prefill，其余线程等待后命中。
+    """
 
     def __init__(self, engine, max_entries: int = PREFIX_CACHE_MAX):
         self.engine = engine
         self.max_entries = max_entries
         self._d: OrderedDict[str, object] = OrderedDict()
         self._lock = threading.Lock()
+        self._inflight: dict[str, threading.Event] = {}
         self.hits = 0
         self.misses = 0
+        self.dedup_waits = 0
 
     @staticmethod
     def _key(prefix: str) -> str:
@@ -83,27 +92,44 @@ class PrefixKVCache:
         if not prefix:
             return self.engine.create_session(), False, 0.0
         key = self._key(prefix)
-        with self._lock:
-            base = self._d.get(key)
-            if base is not None:
-                self._d.move_to_end(key)
-                self.hits += 1
-        if base is not None:
-            return base.clone(), True, 0.0
-        t0 = time.perf_counter()
-        base = self.engine.create_session()
-        base.run_prefill([prefix])
-        prefill_s = time.perf_counter() - t0
-        with self._lock:
-            self.misses += 1
-            self._d[key] = base
-            while len(self._d) > self.max_entries:
-                _, old = self._d.popitem(last=False)
-                try:
-                    old.close()
-                except Exception:
-                    pass
-        return base.clone(), False, prefill_s
+        while True:
+            with self._lock:
+                base = self._d.get(key)
+                if base is not None:
+                    self._d.move_to_end(key)
+                    self.hits += 1
+                    return base.clone(), True, 0.0
+                ev = self._inflight.get(key)
+                if ev is None:
+                    ev = threading.Event()
+                    self._inflight[key] = ev
+                    owner = True
+                else:
+                    self.dedup_waits += 1
+                    owner = False
+            if not owner:
+                ev.wait()
+                continue
+            try:
+                t0 = time.perf_counter()
+                base = self.engine.create_session()
+                base.run_prefill([prefix])
+                prefill_s = time.perf_counter() - t0
+                with self._lock:
+                    self.misses += 1
+                    self._d[key] = base
+                    while len(self._d) > self.max_entries:
+                        _, old = self._d.popitem(last=False)
+                        try:
+                            old.close()
+                        except Exception:
+                            pass
+                    sess = base.clone()
+                return sess, False, prefill_s
+            finally:
+                with self._lock:
+                    self._inflight.pop(key, None)
+                ev.set()
 
 
 class Task:
@@ -257,6 +283,41 @@ class Deck:
         self.recent: list[dict] = []
         self.agents: dict[str, dict] = {}
         self.route_counts = {"local": 0, "cloud": 0, "cloud_fallback": 0}
+        self.tokens = {"prompt": 0, "completion": 0, "cloud_cost_usd": 0.0}
+
+    # ---------- token 用量与费用估算 ----------
+    def _count_tokens(self, text: str):
+        if not text:
+            return 0
+        try:
+            return len(self.engine.tokenize(text))
+        except Exception:  # noqa: BLE001
+            return None
+
+    def _usage(self, system: str, prompt: str, text: str, provider: str) -> dict:
+        pt, ct = self._count_tokens(system), self._count_tokens(prompt)
+        comp = self._count_tokens(text)
+        prompt_tokens = None if pt is None or ct is None else pt + ct
+        total = None if prompt_tokens is None or comp is None else prompt_tokens + comp
+        cost = 0.0
+        if provider == "cloud" and prompt_tokens is not None and comp is not None:
+            cost = round((prompt_tokens * CLOUD_PRICE_IN + comp * CLOUD_PRICE_OUT) / 1_000_000, 8)
+        elif provider == "cloud":
+            cost = None
+        with self.lock:
+            if prompt_tokens is not None:
+                self.tokens["prompt"] += prompt_tokens
+            if comp is not None:
+                self.tokens["completion"] += comp
+            if cost:
+                self.tokens["cloud_cost_usd"] = round(self.tokens["cloud_cost_usd"] + cost, 8)
+        return {
+            "prompt_tokens": prompt_tokens if prompt_tokens is not None else -1,
+            "completion_tokens": comp if comp is not None else -1,
+            "total_tokens": total if total is not None else -1,
+            "estimated_cost_usd": cost if cost is not None else -1,
+            "price_per_1m_usd": {"input": CLOUD_PRICE_IN, "output": CLOUD_PRICE_OUT} if provider == "cloud" else None,
+        }
 
     # ---------- 端云路由 ----------
     def _resolve_route(self, task: Task) -> str:
@@ -321,6 +382,7 @@ class Deck:
                     "infer_s": round(t_end - t0, 3),
                     "total_s": round(time.time() - task.created_at, 3),
                 }
+                res["usage"] = self._usage(task.system, task.prompt, text, "cloud")
                 with self.lock:
                     self.done += 1
                     self.route_counts["cloud"] += 1
@@ -370,6 +432,7 @@ class Deck:
         }
         if ttft_s is not None:
             res["ttft_s"] = round(ttft_s, 3)
+        res["usage"] = self._usage(task.system, task.prompt, text, "local")
         with self.lock:
             self.done += 1
             self.route_counts["local"] += 1
@@ -412,13 +475,15 @@ class Deck:
                 "model": Path(MODEL).name, "backend": BACKEND, "max_tokens": MAX_TOKENS,
                 "workers": WORKERS, "load_s": self.load_s,
                 "requests": self.requests, "done": self.done, "errors": self.errors,
-                "prefix_cache": {"hits": self.cache.hits, "misses": self.cache.misses},
+                "prefix_cache": {"hits": self.cache.hits, "misses": self.cache.misses, "dedup_waits": self.cache.dedup_waits},
+                "tokens": dict(self.tokens),
                 "agents": dict(self.agents), "recent": list(self.recent),
                 "routing": {
                     "default": ROUTE_DEFAULT, "cloud_configured": bool(CLOUD_BASE),
                     "cloud_model": CLOUD_MODEL if CLOUD_BASE else None,
                     "cloud_threshold_chars": CLOUD_THRESHOLD_CHARS,
                     "cloud_fallback": CLOUD_FALLBACK, "counts": dict(self.route_counts),
+                    "cloud_price_per_1m_usd": {"input": CLOUD_PRICE_IN, "output": CLOUD_PRICE_OUT},
                 },
             }
         s["pool"] = self.pool.counts()
@@ -584,6 +649,7 @@ class Handler(BaseHTTPRequestHandler):
                         self._sse({"id": cid, "object": "chat.completion.chunk", "created": int(time.time()),
                                    "model": body.get("model", "gemma-4-E2B-it-litertlm"),
                                    "choices": [{"index": 0, "delta": {}, "finish_reason": "stop"}],
+                                   "usage": val.get("usage"),
                                    "x_edgedeck": val})
                         self._sse("[DONE]")
                         break
@@ -602,7 +668,7 @@ class Handler(BaseHTTPRequestHandler):
                 "created": int(time.time()),
                 "model": body.get("model", "gemma-4-E2B-it-litertlm"),
                 "choices": [{"index": 0, "message": {"role": "assistant", "content": res["text"]}, "finish_reason": "stop"}],
-                "usage": {"prompt_tokens": -1, "completion_tokens": -1, "total_tokens": -1},
+                "usage": res.get("usage") or {"prompt_tokens": -1, "completion_tokens": -1, "total_tokens": -1},
                 "x_edgedeck": res,
             })
             return

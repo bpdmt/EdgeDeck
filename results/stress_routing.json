@@ -1,5 +1,5 @@
 {
-  "ts": "2026-12-30 05:29:38",
+  "ts": "2026-12-30 06:17:09",
   "checks": {
     "auto_burst_overflow": true,
     "local_burst_ok": true,
@@ -13,33 +13,33 @@
     "auto_burst_8": {
       "n": 8,
       "route": "auto",
-      "wall_s": 0.664,
+      "wall_s": 0.551,
       "errors": [],
       "providers": {
-        "cloud": 5,
-        "local": 3
+        "local": 4,
+        "cloud": 4
       },
       "ok": true
     },
     "local_burst_8": {
       "n": 8,
       "route": "local",
-      "wall_s": 1.122,
+      "wall_s": 1.057,
       "errors": [],
       "providers": {
         "local": 8
       },
       "ok": true
     },
-    "speedup_auto_vs_local": 1.69,
+    "speedup_auto_vs_local": 1.92,
     "cloud_timeout_fallback": {
-      "wall_s": 1.692,
+      "wall_s": 1.627,
       "provider": "local",
       "fallback": true,
       "chars": 15
     },
     "cloud_500_fallback": {
-      "wall_s": 0.181,
+      "wall_s": 0.141,
       "provider": "local",
       "fallback": true,
       "chars": 24
@@ -67,21 +67,25 @@
     "cloud_threshold_chars": 300,
     "cloud_fallback": true,
     "counts": {
-      "local": 0,
-      "cloud": 0,
+      "local": 3,
+      "cloud": 3,
       "cloud_fallback": 0
+    },
+    "cloud_price_per_1m_usd": {
+      "input": 1.0,
+      "output": 2.0
     }
   },
   "backend": "gpu",
   "routing_counts_after": {
-    "local": 14,
-    "cloud": 7,
+    "local": 18,
+    "cloud": 9,
     "cloud_fallback": 3
   },
   "pool_after": {
     "queued": 0,
     "running": 0,
-    "done": 21,
+    "done": 27,
     "error": 0,
     "cancelled": 0
   },

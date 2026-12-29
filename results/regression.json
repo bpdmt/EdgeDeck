@@ -1,13 +1,22 @@
 {
-  "ts": "2026-12-30 05:29:47",
+  "ts": "2026-12-30 06:18:23",
   "checks": {
     "compile": true,
     "auto_short_local": true,
+    "usage_tokens": true,
+    "openai_usage_tokens": true,
     "auto_long_cloud": true,
     "cloud_stream_deltas": true,
     "stats_routing": true
   },
   "backend": "gpu",
+  "usage_sample": {
+    "prompt_tokens": 17,
+    "completion_tokens": 13,
+    "total_tokens": 30,
+    "estimated_cost_usd": 0.0,
+    "price_per_1m_usd": null
+  },
   "cloud_stream": {
     "deltas": 7,
     "provider": "cloud",
@@ -20,9 +29,13 @@
     "cloud_threshold_chars": 300,
     "cloud_fallback": true,
     "counts": {
-      "local": 15,
-      "cloud": 9,
-      "cloud_fallback": 3
+      "local": 2,
+      "cloud": 2,
+      "cloud_fallback": 0
+    },
+    "cloud_price_per_1m_usd": {
+      "input": 0.0,
+      "output": 0.0
     }
   },
   "pass": true

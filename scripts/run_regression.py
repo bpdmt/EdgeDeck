@@ -35,6 +35,11 @@ def main():
         # 1) 短提示 auto → local
         r = post(f"{url}/api/chat", {"system": "你是本地桌面 Agent 系统。回答必须简洁。", "prompt": "一句话说明什么是任务池。", "agent": "reg-1"})
         report["checks"]["auto_short_local"] = r.get("provider") == "local" and r.get("route") == "local"
+        usage = r.get("usage") or {}
+        report["checks"]["usage_tokens"] = usage.get("prompt_tokens", -1) > 0 and usage.get("completion_tokens", -1) > 0 and usage.get("total_tokens", -1) > 0
+        report["usage_sample"] = usage
+        o = post(f"{url}/v1/chat/completions", {"model": "local", "messages": [{"role": "system", "content": "你是本地桌面 Agent 系统。回答必须简洁。"}, {"role": "user", "content": "一句话说明什么是任务池。"}]})
+        report["checks"]["openai_usage_tokens"] = (o.get("usage") or {}).get("total_tokens", -1) > 0
         # 2) 长提示 auto → cloud
         long_prompt = "请回答问题：" + ("ALM-2003 值班手册：P1 告警 5 分钟内响应，P2 30 分钟，发布检查需灰度 10% 观察 15 分钟。" * 12)
         r = post(f"{url}/api/chat", {"system": "你是本地桌面 Agent 系统。", "prompt": long_prompt, "agent": "reg-2"})
