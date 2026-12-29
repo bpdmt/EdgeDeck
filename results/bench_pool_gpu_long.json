@@ -1,0 +1,80 @@
+{
+  "label": "gpu_long",
+  "url": "http://127.0.0.1:8100",
+  "system_chars": 900,
+  "tasks": 4,
+  "submit_s": 0.07,
+  "wall_s": 2.201,
+  "avg_queue_wait_s": 0.955,
+  "avg_infer_s": 0.524,
+  "avg_total_s": 1.479,
+  "prefix_hits": 3,
+  "prefix_misses": 1,
+  "backend": "gpu",
+  "workers": 1,
+  "rows": [
+    {
+      "id": "t0001",
+      "agent": "pool-1",
+      "status": "done",
+      "priority": 5,
+      "queue_wait_s": 0.001,
+      "runtime_s": 0.838,
+      "prefix_cache_hit": false,
+      "prefix_prefill_s": 0.069,
+      "infer_s": 0.838,
+      "total_s": 0.839,
+      "chars_out": 70
+    },
+    {
+      "id": "t0002",
+      "agent": "pool-2",
+      "status": "done",
+      "priority": 5,
+      "queue_wait_s": 0.836,
+      "runtime_s": 0.336,
+      "prefix_cache_hit": true,
+      "prefix_prefill_s": 0.0,
+      "infer_s": 0.336,
+      "total_s": 1.172,
+      "chars_out": 51
+    },
+    {
+      "id": "t0003",
+      "agent": "pool-3",
+      "status": "done",
+      "priority": 5,
+      "queue_wait_s": 1.17,
+      "runtime_s": 0.645,
+      "prefix_cache_hit": true,
+      "prefix_prefill_s": 0.0,
+      "infer_s": 0.645,
+      "total_s": 1.815,
+      "chars_out": 108
+    },
+    {
+      "id": "t0004",
+      "agent": "pool-4",
+      "status": "done",
+      "priority": 5,
+      "queue_wait_s": 1.814,
+      "runtime_s": 0.277,
+      "prefix_cache_hit": true,
+      "prefix_prefill_s": 0.0,
+      "infer_s": 0.276,
+      "total_s": 2.09,
+      "chars_out": 38
+    }
+  ],
+  "stats_pool": {
+    "queued": 0,
+    "running": 0,
+    "done": 4,
+    "error": 0,
+    "cancelled": 0
+  },
+  "prefix_cache": {
+    "hits": 3,
+    "misses": 1
+  }
+}
