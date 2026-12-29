@@ -1,0 +1,15 @@
+# 环境与模型（体积大，不入库）
+.venv/
+models/
+*.litertlm
+*.litertlm.*
+
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# 运行日志
+*.log
+edge_deck/*.log
+edge_deck/*.err.log
