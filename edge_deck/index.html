@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>EdgeDeck · 本地多 Agent 控制台</title>
+<style>
+  body{font-family:system-ui,"Microsoft YaHei",sans-serif;margin:20px;background:#0f1115;color:#e6e6e6}
+  h1{font-size:20px;margin:0 0 12px}
+  h2{font-size:15px;margin:0 0 10px}
+  .grid{display:grid;grid-template-columns:300px 1fr;gap:16px}
+  .card{background:#171a21;border:1px solid #262b36;border-radius:10px;padding:14px}
+  .kv{display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px dashed #262b36;font-size:14px}
+  textarea{width:100%;height:70px;background:#0f1115;color:#e6e6e6;border:1px solid #2c3340;border-radius:8px;padding:8px;box-sizing:border-box}
+  input{width:100%;background:#0f1115;color:#e6e6e6;border:1px solid #2c3340;border-radius:8px;padding:8px;box-sizing:border-box;margin-bottom:8px}
+  button{background:#3b82f6;border:0;color:#fff;padding:7px 12px;border-radius:8px;cursor:pointer;margin:0 6px 6px 0}
+  button.sec{background:#334155}
+  table{width:100%;border-collapse:collapse;font-size:13px;margin-top:8px}
+  th,td{border-bottom:1px solid #262b36;padding:6px 4px;text-align:left;vertical-align:top}
+  th{color:#94a3b8;font-weight:500}
+  .st-queued{color:#fbbf24}.st-running{color:#60a5fa}.st-done{color:#34d399}.st-error,.st-cancelled{color:#f87171}
+  .preview{color:#9ca3af;max-width:460px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+</style>
+</head>
+<body>
+<h1>EdgeDeck · LiteRT-LM 本地多 Agent 控制台</h1>
+<div class="grid">
+  <div class="card">
+    <h2>资源面板</h2>
+    <div id="stats"></div>
+  </div>
+  <div>
+    <div class="card" style="margin-bottom:14px">
+      <h2>提交任务到任务池</h2>
+      <input id="system" value="你是本地桌面 Agent 系统。回答必须简洁。">
+      <input id="agent" value="agent-1">
+      <textarea id="prompt">用一句话说明什么是 KV 缓存。</textarea>
+      <div style="margin-top:8px">
+        <button onclick="submitTasks(1)">提交 1 条（普通）</button>
+        <button onclick="submitTasks(3)">提交 3 条并发</button>
+        <button class="sec" onclick="submitTasks(1,1)">提交 1 条（高优先级）</button>
+        <button class="sec" onclick="chatOnce()">同步对话 /api/chat</button>
+        <button class="sec" onclick="chatStream()">流式对话（看 TTFT）</button>
+      </div>
+      <pre id="out" style="background:#0b0d12;border-radius:8px;padding:8px;min-height:40px;white-space:pre-wrap;font-size:13px;margin:8px 0 0"></pre>
+    </div>
+    <div class="card">
+      <h2>任务池</h2>
+      <table>
+        <thead><tr><th>ID</th><th>Agent</th><th>状态</th><th>优先</th><th>排队(s)</th><th>推理(s)</th><th>命中</th><th>结果/输出</th><th></th></tr></thead>
+        <tbody id="tasks"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+<script>
+async function submitTasks(count, priority){
+  const body={system:system.value,prompt:prompt.value,agent:agent.value,priority:priority||5,count:count||1};
+  await fetch('/api/tasks',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+  refresh();
+}
+async function chatOnce(){
+  const r=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({system:system.value,prompt:prompt.value,agent:agent.value})});
+  await r.json(); refresh();
+}
+async function chatStream(){
+  const t0=performance.now(); let ttft=null; let txt='';
+  const r=await fetch('/api/chat/stream',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({system:system.value,prompt:prompt.value,agent:agent.value})});
+  const reader=r.body.getReader(); const dec=new TextDecoder(); let buf='';
+  while(true){
+    const {done,value}=await reader.read(); if(done) break;
+    buf+=dec.decode(value,{stream:true});
+    const parts=buf.split('\n\n'); buf=parts.pop();
+    for(const p of parts){
+      const line=p.trim(); if(!line.startsWith('data:')) continue;
+      const body=line.slice(5).trim(); if(body==='[DONE]') continue;
+      try{ const o=JSON.parse(body);
+        if(o.event==='delta'){ if(ttft===null) ttft=performance.now()-t0; txt+=o.delta; out.textContent=`[流式] ttft=${ttft.toFixed(0)}ms\n`+txt; }
+        if(o.event==='done'){ out.textContent=`[流式完成] TTFT=${(o.result.ttft_s*1000).toFixed(0)}ms 推理=${(o.result.infer_s*1000).toFixed(0)}ms 排队=${(o.result.queue_wait_s*1000).toFixed(0)}ms 前缀命中=${o.result.prefix_cache_hit}\n`+txt; }
+      }catch(e){}
+    }
+  }
+  refresh();
+}
+async function cancelTask(id){ await fetch(`/api/tasks/${id}/cancel`,{method:'POST'}); refresh(); }
+function esc(s){return (s||'').replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));}
+async function refresh(){
+  const s=await (await fetch('/api/stats')).json();
+  stats.innerHTML=Object.entries({backend:s.backend,队列:s.queued,运行中:s.active,完成:s.pool.done,出错:s.pool.error,取消:s.pool.cancelled,
+    '前缀命中':`${s.prefix_cache.hits}/${s.prefix_cache.hits+s.prefix_cache.misses}`,'加载(s)':s.load_s})
+    .map(([k,v])=>`<div class="kv"><span>${k}</span><b>${v}</b></div>`).join('');
+  const t=await (await fetch('/api/tasks?limit=30')).json();
+  tasks.innerHTML=t.tasks.slice().reverse().map(x=>{
+    const r=x.result||{};
+    const out=x.error?esc(x.error):esc((r.text||'').slice(0,40));
+    return `<tr><td>${x.id}</td><td>${esc(x.agent)}</td><td class="st-${x.status}">${x.status}</td><td>${x.priority}</td>`+
+      `<td>${x.started_at?x.queue_wait_s:'-'}</td><td>${x.started_at?x.runtime_s:'-'}</td><td>${r.prefix_cache_hit===true?'✓':(r.prefix_cache_hit===false?'✗':'-')}</td>`+
+      `<td class="preview" title="${esc((r.text||''))}">${out}</td>`+
+      `<td>${x.status==='queued'?`<button class="sec" onclick="cancelTask('${x.id}')">取消</button>`:''}</td></tr>`;
+  }).join('');
+}
+setInterval(refresh,1500);refresh();
+</script>
+</body>
+</html>
