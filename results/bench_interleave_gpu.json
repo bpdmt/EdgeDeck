@@ -1,0 +1,63 @@
+{
+  "ts": "2026-12-30 05:28:41",
+  "backend": "gpu",
+  "load_s": 2.402,
+  "prompts": [
+    "用三句话说明任务池的作用。",
+    "用三句话说明前缀缓存的作用。"
+  ],
+  "modes": {
+    "sequential": {
+      "wall_s": 1.115,
+      "per_task_s": [
+        0.64,
+        0.475
+      ],
+      "chars": [
+        76,
+        74
+      ]
+    },
+    "threaded": {
+      "wall_s": 0.741,
+      "tasks": [
+        {
+          "s": 0.731,
+          "chunks": 47,
+          "chars": 76,
+          "t_start": 3795.944,
+          "t_end": 3796.676
+        },
+        {
+          "s": 0.361,
+          "chunks": 43,
+          "chars": 74,
+          "t_start": 3795.944,
+          "t_end": 3796.306
+        }
+      ],
+      "overlap_ratio": 0.487
+    },
+    "interleaved": {
+      "wall_s": 0.722,
+      "steps": 47,
+      "avg_step_ms": 15.36,
+      "done_at_s": [
+        0.722,
+        0.722
+      ],
+      "chars": [
+        76,
+        74
+      ]
+    }
+  },
+  "summary": {
+    "seq_wall_s": 1.115,
+    "threaded_wall_s": 0.741,
+    "interleaved_wall_s": 0.722,
+    "threaded_vs_seq": 0.66,
+    "interleaved_vs_seq": 0.65,
+    "threaded_overlap_ratio": 0.487
+  }
+}

@@ -141,9 +141,42 @@ start-edge-deck.bat
 
 结论：有知识库/模板约束的接地任务 E2B 已够用（5/5 手册问答 + 1 次正确拒答）；E4B 在这个题集上没有质量收益。
 
-## 下一步（详见 `tasks/task_pool.json`）
+## 多 Session 并发 / 交替 decode 实测（T18，`scripts/bench_interleave.py`）
 
-1. 正式提交报名表（pending_user，截止 2027-01-10 18:00）
-2. 代码整理成独立开源仓库（同步 GitHub + 魔搭互附链接），补 LICENSE/文档/复现脚本
+先查了 `litert_lm` 的 Python 与 C API（`_ffi.py`）：只有 `create_session / run_prefill / run_decode / run_decode_stream / clone / cancel_process` 等单序列接口，**没有 batch session 接口**（只有 embedding 引擎有 `compute_embedding_batch`）。随后在同一 Engine 上实测两种多 Session 调度（2 个任务，同一段 system 前缀）：
 
-（详细提案见 `../魔搭2027-报名选题理由与初步提案.md`）
+| 调度方式 | GPU 墙钟(s) | CPU 墙钟(s) | 说明 |
+|---|---|---|---|
+| sequential（依次完整 decode） | 1.115 | 4.057 | 基线 |
+| threaded（两线程各持一个 Session 同时 decode） | 0.741（0.66×） | 3.645（0.90×） | GPU 上确有重叠，单任务被拉长 |
+| interleaved（同线程逐 token 交替推进两个 stream） | 0.722（0.65×） | 3.461（0.85×） | GPU 平均 15.36 ms/步；CPU 108.16 ms/步；两路同时结束 |
+
+结论：虽然没有原生连续批处理 API，但**用 `Session` + `run_decode_stream` 让 2 个会话重叠 decode 在 GPU 上能拿到约 1.5× 墙钟收益**（CPU 只有 1.1–1.2×，且两个任务互相拖慢）。这修正了早期“同一 Engine 永远严格串行”的粗结论（当时用的是 Conversation 路径）。服务层后续可以评估 `EDGE_WORKERS>1` + 前缀缓存，但要权衡单任务延迟和显存。结果：`results/bench_interleave_{gpu,cpu}.json`。
+
+## 端云协同压测（T19，`scripts/stress_routing.py`）
+
+mock 云端新增 `[SLOW]`（睡 5s）与 `[FAIL]`（返回 500）注入；服务配置 `EDGE_CLOUD_TIMEOUT_S=1.5`、`EDGE_ROUTE_QUEUE_THRESHOLD=2`、GPU 后端：
+
+| 场景 | 结果 |
+|---|---|
+| auto 8 并发短请求 | 墙钟 0.664s；cloud 5 / local 3（排队 ≥2 后溢出云端） |
+| local 强制 8 并发对照 | 墙钟 1.122s；8/8 local → **auto 溢出 1.69× 提速** |
+| 强制 cloud + `[SLOW]`（超时） | 1.692s 后回退本地，provider=local, fallback=true |
+| 强制 cloud + `[FAIL]`（500） | 0.181s 立即回退本地，fallback=true |
+| 云端 SSE + `[FAIL]` | SSE 仍收到 18 个 delta，done 事件 provider=local, fallback=true |
+| 长上下文 auto ×2 | 两条均走 cloud |
+| 压测后统计 | local 14 / cloud 7 / cloud_fallback 3，errors=0，`pass: true` |
+
+改完 mock 后原有回归 `scripts/run_regression.py` 仍全 PASS。结果：`results/stress_routing.json`。
+
+## 干净环境复现验证（T20）
+
+从 GitHub 干净克隆 `bpdmt/EdgeDeck`（提交 `c45df21`，27 个文件）到临时目录，`uv venv --python 3.12` + `uv pip install -r requirements.txt` 安装成功；以 `EDGE_MODEL` 指向模型（模型不入库）、`EDGE_BACKEND=gpu`、端口 8119 启动服务：3.23s 就绪，加载 1.76s，`/api/chat` 返回 30 字中文回答（local，infer 0.379s），`pass: true`。结果：`results/repro_clean_clone.json`。
+
+## 下一步
+
+1. 正式提交报名表（T15，pending_user，截止 2027-01-10 18:00）
+2. 魔搭侧镜像仓库 + 与 GitHub 互附链接（T17，pending_user，需 `MODELSCOPE_API_TOKEN`）
+3. 赛期开发：把 `EDGE_WORKERS>1` 多 Session 并发做成可配置并补延迟权衡数据；接入真实云端 API 做路由策略评估
+
+（详细提案见 `../魔搭2027-报名选题理由与初步提案.md`；参赛说明见 `SUBMISSION.md`）

@@ -1,0 +1,90 @@
+{
+  "ts": "2026-12-30 05:29:38",
+  "checks": {
+    "auto_burst_overflow": true,
+    "local_burst_ok": true,
+    "cloud_timeout_fallback": true,
+    "cloud_500_fallback": true,
+    "cloud_stream_fail_fallback": true,
+    "auto_long_cloud": true,
+    "no_server_errors": true
+  },
+  "cases": {
+    "auto_burst_8": {
+      "n": 8,
+      "route": "auto",
+      "wall_s": 0.664,
+      "errors": [],
+      "providers": {
+        "cloud": 5,
+        "local": 3
+      },
+      "ok": true
+    },
+    "local_burst_8": {
+      "n": 8,
+      "route": "local",
+      "wall_s": 1.122,
+      "errors": [],
+      "providers": {
+        "local": 8
+      },
+      "ok": true
+    },
+    "speedup_auto_vs_local": 1.69,
+    "cloud_timeout_fallback": {
+      "wall_s": 1.692,
+      "provider": "local",
+      "fallback": true,
+      "chars": 15
+    },
+    "cloud_500_fallback": {
+      "wall_s": 0.181,
+      "provider": "local",
+      "fallback": true,
+      "chars": 24
+    },
+    "cloud_stream_fail_fallback": {
+      "deltas": 18,
+      "provider": "local",
+      "fallback": true
+    },
+    "auto_long_2": {
+      "providers": [
+        "cloud",
+        "cloud"
+      ],
+      "chars": [
+        45,
+        45
+      ]
+    }
+  },
+  "routing_config": {
+    "default": "auto",
+    "cloud_configured": true,
+    "cloud_model": "gpt-4o-mini",
+    "cloud_threshold_chars": 300,
+    "cloud_fallback": true,
+    "counts": {
+      "local": 0,
+      "cloud": 0,
+      "cloud_fallback": 0
+    }
+  },
+  "backend": "gpu",
+  "routing_counts_after": {
+    "local": 14,
+    "cloud": 7,
+    "cloud_fallback": 3
+  },
+  "pool_after": {
+    "queued": 0,
+    "running": 0,
+    "done": 21,
+    "error": 0,
+    "cancelled": 0
+  },
+  "errors_after": 0,
+  "pass": true
+}

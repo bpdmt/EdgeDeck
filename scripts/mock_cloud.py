@@ -13,7 +13,17 @@ class H(BaseHTTPRequestHandler):
         body = json.loads(self.rfile.read(n) or b"{}")
         msgs = body.get("messages", [])
         user = next((m["content"] for m in msgs if m.get("role") == "user"), "")
+        if "[FAIL]" in user:
+            data = json.dumps({"error": {"message": "mock cloud injected 500"}}, ensure_ascii=False).encode("utf-8")
+            self.send_response(500)
+            self.send_header("Content-Type", "application/json; charset=utf-8")
+            self.send_header("Content-Length", str(len(data)))
+            self.end_headers()
+            self.wfile.write(data)
+            return
         text = f"[云端mock] 收到 {len(user)} 字，回答：{user[:24]}"
+        if "[SLOW]" in user:
+            time.sleep(5.0)
         if body.get("stream"):
             self.send_response(200)
             self.send_header("Content-Type", "text/event-stream; charset=utf-8")

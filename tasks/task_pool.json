@@ -2,22 +2,125 @@
   "updated": "2026-12-30",
   "project": "EdgeDeck · 魔搭 AI 公开赛 2027 课题 7.2",
   "tasks": [
-    {"id": "T1", "title": "课题预研 + 报名选题理由与初步提案草稿（主选 7.2 / 备选 3.2）", "status": "done", "priority": 1},
-    {"id": "T2", "title": "LiteRT-LM 环境搭建（uv venv + litert-lm 0.21.0）+ Gemma 4 E2B 魔搭下载校验 + CLI/Python 冒烟", "status": "done", "priority": 1},
-    {"id": "T3", "title": "API 探底：Message.contents 解析、Session prefill/clone 共享前缀、GPU 后端可用性", "status": "done", "priority": 1},
-    {"id": "T4", "title": "edge-deck 服务层 v0.1（HTTP + 前缀 KV 缓存 + 并发演示）", "status": "done", "priority": 1},
-    {"id": "T5", "title": "任务池 v0.2（优先级堆、状态机、取消、控制台表格）", "status": "done", "priority": 1},
-    {"id": "T6", "title": "四档对比 benchmark（CPU/GPU × 串行重算/前缀 clone/排队前缀）", "status": "done", "priority": 2},
-    {"id": "T7", "title": "长前缀 900 字 + 4 任务整组入池实测（CPU/GPU）", "status": "done", "priority": 2},
-    {"id": "T8", "title": "SSE 流式输出 v0.3（/api/chat/stream + OpenAI stream=true + 控制台按钮）", "status": "done", "priority": 2},
-    {"id": "T9", "title": "端云混合路由 v0.4（env 配置、route 覆盖、超时回退、mock 云端验证）", "status": "done", "priority": 2},
-    {"id": "T10", "title": "多 Engine 实例并行评估（GPU 1/2/3 实例，墙钟 1.40→1.21→1.20s，收益有限）", "status": "done", "priority": 2},
-    {"id": "T11", "title": "云端 SSE 流式转发 + 积压溢出动态路由（v0.5，独立线程执行不占本地 worker）", "status": "done", "priority": 2},
-    {"id": "T12", "title": "固定回归 scripts/run_regression.py（compile/auto 路由/云端流式/stats）全 PASS", "status": "done", "priority": 2},
-    {"id": "T13", "title": "litert-lm serve 内置服务并发对照（实测并发 2 请求仍串行：6.13s / 9.14s）", "status": "done", "priority": 3},
-    {"id": "T14", "title": "更强端侧模型质量评测（E2B vs E4B：6 题均 5/6，第 6 题正确拒答；E4B 加载慢 4.7 倍）", "status": "done", "priority": 3},
-    {"id": "T15", "title": "正式提交报名表（截止 2027-01-10 18:00，需补个人主页/组队选项）", "status": "pending_user", "priority": 1},
-    {"id": "T16", "title": "独立开源仓库整理：.gitignore / MIT LICENSE / requirements.txt / SUBMISSION.md，已推送 GitHub 公开仓库 bpdmt/EdgeDeck（main，27 文件）", "status": "done", "priority": 1},
-    {"id": "T17", "title": "魔搭侧镜像仓库并与 GitHub 互附链接（需用户提供魔搭 API token 或网页端新建仓库）", "status": "pending_user", "priority": 2}
+    {
+      "id": "T1",
+      "title": "课题预研 + 报名选题理由与初步提案草稿（主选 7.2 / 备选 3.2）",
+      "status": "done",
+      "priority": 1
+    },
+    {
+      "id": "T2",
+      "title": "LiteRT-LM 环境搭建（uv venv + litert-lm 0.21.0）+ Gemma 4 E2B 魔搭下载校验 + CLI/Python 冒烟",
+      "status": "done",
+      "priority": 1
+    },
+    {
+      "id": "T3",
+      "title": "API 探底：Message.contents 解析、Session prefill/clone 共享前缀、GPU 后端可用性",
+      "status": "done",
+      "priority": 1
+    },
+    {
+      "id": "T4",
+      "title": "edge-deck 服务层 v0.1（HTTP + 前缀 KV 缓存 + 并发演示）",
+      "status": "done",
+      "priority": 1
+    },
+    {
+      "id": "T5",
+      "title": "任务池 v0.2（优先级堆、状态机、取消、控制台表格）",
+      "status": "done",
+      "priority": 1
+    },
+    {
+      "id": "T6",
+      "title": "四档对比 benchmark（CPU/GPU × 串行重算/前缀 clone/排队前缀）",
+      "status": "done",
+      "priority": 2
+    },
+    {
+      "id": "T7",
+      "title": "长前缀 900 字 + 4 任务整组入池实测（CPU/GPU）",
+      "status": "done",
+      "priority": 2
+    },
+    {
+      "id": "T8",
+      "title": "SSE 流式输出 v0.3（/api/chat/stream + OpenAI stream=true + 控制台按钮）",
+      "status": "done",
+      "priority": 2
+    },
+    {
+      "id": "T9",
+      "title": "端云混合路由 v0.4（env 配置、route 覆盖、超时回退、mock 云端验证）",
+      "status": "done",
+      "priority": 2
+    },
+    {
+      "id": "T10",
+      "title": "多 Engine 实例并行评估（GPU 1/2/3 实例，墙钟 1.40→1.21→1.20s，收益有限）",
+      "status": "done",
+      "priority": 2
+    },
+    {
+      "id": "T11",
+      "title": "云端 SSE 流式转发 + 积压溢出动态路由（v0.5，独立线程执行不占本地 worker）",
+      "status": "done",
+      "priority": 2
+    },
+    {
+      "id": "T12",
+      "title": "固定回归 scripts/run_regression.py（compile/auto 路由/云端流式/stats）全 PASS",
+      "status": "done",
+      "priority": 2
+    },
+    {
+      "id": "T13",
+      "title": "litert-lm serve 内置服务并发对照（实测并发 2 请求仍串行：6.13s / 9.14s）",
+      "status": "done",
+      "priority": 3
+    },
+    {
+      "id": "T14",
+      "title": "更强端侧模型质量评测（E2B vs E4B：6 题均 5/6，第 6 题正确拒答；E4B 加载慢 4.7 倍）",
+      "status": "done",
+      "priority": 3
+    },
+    {
+      "id": "T15",
+      "title": "正式提交报名表（截止 2027-01-10 18:00，需补个人主页/组队选项）",
+      "status": "pending_user",
+      "priority": 1
+    },
+    {
+      "id": "T16",
+      "title": "独立开源仓库整理：.gitignore / MIT LICENSE / requirements.txt / SUBMISSION.md，已推送 GitHub 公开仓库 bpdmt/EdgeDeck（main，27 文件）",
+      "status": "done",
+      "priority": 1
+    },
+    {
+      "id": "T17",
+      "title": "魔搭侧镜像仓库并与 GitHub 互附链接（需用户提供魔搭 API token 或网页端新建仓库）",
+      "status": "pending_user",
+      "priority": 2
+    },
+    {
+      "id": "T18",
+      "title": "连续批处理预研：C API 无 batch；GPU 同 Engine 2 Session 线程并发 0.66× / token 交替 0.65×（CPU 0.90×/0.85×）",
+      "status": "done",
+      "priority": 2
+    },
+    {
+      "id": "T19",
+      "title": "端云协同压测：auto 8 并发 0.664s vs local 1.122s；超时/500/流式失败均回退本地；pass",
+      "status": "done",
+      "priority": 2
+    },
+    {
+      "id": "T20",
+      "title": "干净环境复现：clone→uv venv→装依赖→起服务 3.23s→/api/chat local 0.379s；pass",
+      "status": "done",
+      "priority": 2
+    }
   ]
 }

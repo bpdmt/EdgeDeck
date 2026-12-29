@@ -1,0 +1,21 @@
+{
+  "ts": "2026-12-30 05:30:11",
+  "repo": "https://github.com/bpdmt/EdgeDeck",
+  "commit": "c45df21",
+  "files": 27,
+  "venv_python": "Python 3.12.10",
+  "startup_s": 3.23,
+  "chat": {
+    "infer_s": 0.379,
+    "provider": "local",
+    "text": "前缀缓存是针对特定前缀内容的存储机制，用于快速检索相关数据。",
+    "total_s": 0.379,
+    "route": "local",
+    "chars": 30,
+    "prefix_cache_hit": false
+  },
+  "model": "gemma-4-E2B-it.litertlm",
+  "backend": "gpu",
+  "load_s": 1.76,
+  "pass": true
+}

@@ -1,5 +1,5 @@
 {
-  "ts": "2026-12-30 04:57:27",
+  "ts": "2026-12-30 05:29:47",
   "checks": {
     "compile": true,
     "auto_short_local": true,
@@ -11,18 +11,18 @@
   "cloud_stream": {
     "deltas": 7,
     "provider": "cloud",
-    "ttft_s": 0.031
+    "ttft_s": 0.032
   },
   "routing": {
     "default": "auto",
     "cloud_configured": true,
-    "cloud_model": "mock-cloud",
+    "cloud_model": "gpt-4o-mini",
     "cloud_threshold_chars": 300,
     "cloud_fallback": true,
     "counts": {
-      "local": 1,
-      "cloud": 2,
-      "cloud_fallback": 0
+      "local": 15,
+      "cloud": 9,
+      "cloud_fallback": 3
     }
   },
   "pass": true

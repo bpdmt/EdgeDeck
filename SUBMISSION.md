@@ -24,6 +24,10 @@
 - **多 Engine 并行**：1/2/3 实例墙钟 1.40/1.21/1.20s，单任务反而变慢 → 保持 1 Engine + 云端溢出
 - **质量评测**：ALM-2003 手册 5 题 + 1 题超范围拒答，E2B 与 E4B 均 5/6，E2B 加载快 4.7 倍
 
+- **多 Session 并发（T18）**：LiteRT-LM C API 无 batch 接口；同 Engine 两 Session 线程并发在 GPU 上墙钟 1.115→0.741s（0.66×），同线程 token 交替 0.722s（0.65×），CPU 仅 0.90×/0.85×
+- **端云压测（T19）**：auto 8 并发 0.664s（cloud 5 / local 3）vs 强制 local 1.122s（1.69× 提速）；云端超时/500/流式失败均自动回退本地（fallback=true，errors=0）
+- **干净克隆复现（T20）**：GitHub clone → uv venv → 装依赖 → 起服务 3.23s 就绪，`/api/chat` local 回答 0.379s，pass=true
+
 ## 三、复现步骤
 
 ```powershell
