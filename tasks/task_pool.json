@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-30",
+  "updated": "2026-12-31",
   "project": "EdgeDeck · 魔搭 AI 公开赛 2027 课题 7.2",
   "tasks": [
     {
@@ -139,6 +139,54 @@
       "title": "3.2 MVP 预研：合成 trace 68 请求 + 回放器 + 块级 KV 仿真器（LRU 命中率 90.4%）；见 Topic32Prep/",
       "status": "done",
       "priority": 3
+    },
+    {
+      "id": "T24",
+      "title": "分段最长前缀缓存：prefixes=[system,tools,kb,...] 最长已缓存累积前缀命中，只 prefill 剩余分段（full/partial/miss）",
+      "status": "done",
+      "priority": 1
+    },
+    {
+      "id": "T25",
+      "title": "云端熔断退避：连续失败开闸→冷却→半开探测→恢复；开闸期 auto 走本地、显式 cloud 回退 circuit_open",
+      "status": "done",
+      "priority": 1
+    },
+    {
+      "id": "T26",
+      "title": "运行中任务取消（Session.cancel_process，取消到终态 0.055s）+ 流式长任务高优先级等待让出重排",
+      "status": "done",
+      "priority": 1
+    },
+    {
+      "id": "T27",
+      "title": "p50/p95/max 延迟观测：/api/stats.latency（local/cloud × queue/ttft/infer/total）+ 控制台面板",
+      "status": "done",
+      "priority": 2
+    },
+    {
+      "id": "T28",
+      "title": "云端真实 usage 解析与费用估算（usage_source=cloud_reported，含流式）+ max_tokens/temperature/headers 透传",
+      "status": "done",
+      "priority": 2
+    },
+    {
+      "id": "T29",
+      "title": "Agentic 多轮评测基准 scripts/bench_agentic.py：CPU 分段 59.70s vs 整段 71.78s（1.20×，prefill −74.1%）；GPU 噪声内",
+      "status": "done",
+      "priority": 2
+    },
+    {
+      "id": "T30",
+      "title": "一键复现 scripts/run_all.py：自动拉起 mock 云端+服务跑 regression/phase2/stress，三套全 PASS",
+      "status": "done",
+      "priority": 2
+    },
+    {
+      "id": "T31",
+      "title": "魔搭创空间 Demo 素材：space/app.py(Gradio)+requirements+README，pyproject.toml 可 pip 安装；部署待用户魔搭账号",
+      "status": "done",
+      "priority": 2
     }
   ],
   "all_done": true

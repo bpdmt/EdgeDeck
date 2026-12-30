@@ -1,0 +1,5 @@
+# 魔搭创空间（Gradio SDK）依赖
+edge-deck @ git+https://github.com/bpdmt/EdgeDeck
+gradio>=4.44
+litert-lm==0.21.0
+litert-lm-api==0.21.0

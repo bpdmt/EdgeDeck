@@ -1,0 +1,266 @@
+{
+  "ts": "2026-12-31 03:59:32",
+  "checks": {
+    "T24_first_miss": true,
+    "T24_partial_1_of_2": true,
+    "T24_partial_2_of_3": true,
+    "T24_full_3_of_3": true,
+    "T24_fork_1_of_2": true,
+    "T24_outputs_nonempty": true,
+    "T28_cloud_usage_reported": true,
+    "T28_cloud_cost_estimated": true,
+    "T28_cloud_stream_usage": true,
+    "T28_openai_cloud_usage": true,
+    "T25_circuit_initial_closed": true,
+    "T25_breaker_opens": true,
+    "T25_fail_fallback_local": true,
+    "T25_auto_skips_cloud_when_open": true,
+    "T25_explicit_cloud_rejected": true,
+    "T25_circuit_rejected_counted": true,
+    "T25_half_open_probe_recovers": true,
+    "T26_cancel_running": true,
+    "T26_long_task_yielded": true,
+    "T26_high_priority_first": true,
+    "T27_latency_p50_p95": true,
+    "T27_latency_ttft_present": true,
+    "T24_partial_hits_counted": true,
+    "no_server_errors": true
+  },
+  "cases": {
+    "T24_segmented_prefix": {
+      "seg1_cold": {
+        "prefix_cache_hit": false,
+        "prefix_cache_level": "miss",
+        "prefix_segments_matched": 0,
+        "prefix_segments_total": 1,
+        "prefix_prefill_s": 0.34
+      },
+      "seg2_partial": {
+        "prefix_cache_hit": true,
+        "prefix_cache_level": "partial",
+        "prefix_segments_matched": 1,
+        "prefix_segments_total": 2,
+        "prefix_prefill_s": 0.013
+      },
+      "seg3_partial": {
+        "prefix_cache_hit": true,
+        "prefix_cache_level": "partial",
+        "prefix_segments_matched": 2,
+        "prefix_segments_total": 3,
+        "prefix_prefill_s": 0.012
+      },
+      "seg3_full_hit": {
+        "prefix_cache_hit": true,
+        "prefix_cache_level": "full",
+        "prefix_segments_matched": 3,
+        "prefix_segments_total": 3,
+        "prefix_prefill_s": 0.0
+      },
+      "seg1_fork": {
+        "prefix_cache_hit": true,
+        "prefix_cache_level": "partial",
+        "prefix_segments_matched": 1,
+        "prefix_segments_total": 2,
+        "prefix_prefill_s": 0.022
+      }
+    },
+    "T28_cloud_usage": {
+      "cloud_nonstream": {
+        "provider": "cloud",
+        "usage": {
+          "prompt_tokens": 12,
+          "completion_tokens": 8,
+          "total_tokens": 20,
+          "estimated_cost_usd": 8.8e-05,
+          "usage_source": "cloud_reported",
+          "price_per_1m_usd": {
+            "input": 2.0,
+            "output": 8.0
+          }
+        }
+      },
+      "cloud_stream": {
+        "deltas": 9,
+        "provider": "cloud",
+        "usage": {
+          "prompt_tokens": 12,
+          "completion_tokens": 8,
+          "total_tokens": 20,
+          "estimated_cost_usd": 8.8e-05,
+          "usage_source": "cloud_reported",
+          "price_per_1m_usd": {
+            "input": 2.0,
+            "output": 8.0
+          }
+        }
+      },
+      "openai_cloud_usage": {
+        "prompt_tokens": 12,
+        "completion_tokens": 8,
+        "total_tokens": 20,
+        "estimated_cost_usd": 8.8e-05,
+        "usage_source": "cloud_reported",
+        "price_per_1m_usd": {
+          "input": 2.0,
+          "output": 8.0
+        }
+      }
+    },
+    "T25_circuit_breaker": {
+      "circuit_initial": {
+        "state": "closed",
+        "failures": 0,
+        "trips": 0,
+        "rejected": 0,
+        "fail_threshold": 2,
+        "cooldown_s": 3.0,
+        "retry_in_s": null,
+        "last_error": null
+      },
+      "fail_1": {
+        "provider": "local",
+        "fallback": true,
+        "reason": "HTTPError"
+      },
+      "fail_2": {
+        "provider": "local",
+        "fallback": true,
+        "reason": "HTTPError"
+      },
+      "circuit_after_2_fails": {
+        "state": "open",
+        "failures": 2,
+        "trips": 1,
+        "rejected": 0,
+        "fail_threshold": 2,
+        "cooldown_s": 3.0,
+        "retry_in_s": 2.73,
+        "last_error": "HTTPError: HTTP Error 500: Internal Server Error"
+      },
+      "auto_while_open": {
+        "provider": "local",
+        "route": "local",
+        "fallback": false
+      },
+      "explicit_cloud_while_open": {
+        "provider": "local",
+        "fallback": true,
+        "reason": "circuit_open"
+      },
+      "counts_during_open": {
+        "local": 9,
+        "cloud": 3,
+        "cloud_fallback": 2,
+        "circuit_rejected": 1
+      },
+      "probe_after_cooldown": {
+        "provider": "cloud",
+        "circuit": {
+          "state": "closed",
+          "failures": 0,
+          "trips": 1,
+          "rejected": 1,
+          "fail_threshold": 2,
+          "cooldown_s": 3.0,
+          "retry_in_s": null,
+          "last_error": "HTTPError: HTTP Error 500: Internal Server Error"
+        }
+      }
+    },
+    "T26_cancel_running": {
+      "cancel_running": {
+        "id": "t0014",
+        "cancel_resp_status": "running",
+        "cancel_requested": true,
+        "final_status": "cancelled",
+        "final_error": "cancelled by user",
+        "cancel_to_terminal_s": 0.077,
+        "runtime_s": 0.532,
+        "partial_result_chars": 0
+      }
+    },
+    "T26_yield": {
+      "long_id": "t0015",
+      "hi_id": "t0016",
+      "hi_status": "done",
+      "hi_finished_at": 1798660781.708,
+      "hi_runtime_s": 0.297,
+      "long_status": "done",
+      "long_yields_snapshot": 1,
+      "long_result_yields": 1,
+      "long_runtime_s": 7.215,
+      "long_chars": 1772,
+      "long_finished_at": 1798660788.923
+    },
+    "T27_latency": {
+      "local": {
+        "n": 11,
+        "queue_wait_ms": {
+          "p50": 0.0,
+          "p95": 862.5,
+          "max": 1712.0
+        },
+        "ttft_ms": {
+          "p50": 48.0,
+          "p95": 48.0,
+          "max": 48.0
+        },
+        "infer_ms": {
+          "p50": 289.0,
+          "p95": 3998.0,
+          "max": 7214.0
+        },
+        "total_ms": {
+          "p50": 288.0,
+          "p95": 4854.0,
+          "max": 8926.0
+        }
+      },
+      "cloud": {
+        "n": 4,
+        "queue_wait_ms": {
+          "p50": 0.0,
+          "p95": 0.0,
+          "max": 0.0
+        },
+        "ttft_ms": {
+          "p50": 202.0,
+          "p95": 236.0,
+          "max": 242.0
+        },
+        "infer_ms": {
+          "p50": 222.0,
+          "p95": 270.9,
+          "max": 276.0
+        },
+        "total_ms": {
+          "p50": 222.5,
+          "p95": 271.1,
+          "max": 276.0
+        }
+      }
+    },
+    "final_prefix_cache": {
+      "hits": 9,
+      "misses": 4,
+      "partial_hits": 3,
+      "dedup_waits": 0,
+      "entries": 4,
+      "max_entries": 8
+    },
+    "final_routing": {
+      "local": 11,
+      "cloud": 4,
+      "cloud_fallback": 2,
+      "circuit_rejected": 1
+    },
+    "final_pool": {
+      "queued": 0,
+      "running": 0,
+      "done": 15,
+      "error": 0,
+      "cancelled": 1
+    }
+  },
+  "pass": true
+}

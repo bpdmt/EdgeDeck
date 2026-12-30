@@ -1,5 +1,5 @@
 {
-  "ts": "2026-12-30 06:18:23",
+  "ts": "2026-12-31 03:59:27",
   "checks": {
     "compile": true,
     "auto_short_local": true,
@@ -15,12 +15,13 @@
     "completion_tokens": 13,
     "total_tokens": 30,
     "estimated_cost_usd": 0.0,
+    "usage_source": "tokenizer",
     "price_per_1m_usd": null
   },
   "cloud_stream": {
     "deltas": 7,
     "provider": "cloud",
-    "ttft_s": 0.032
+    "ttft_s": 0.045
   },
   "routing": {
     "default": "auto",
@@ -31,11 +32,26 @@
     "counts": {
       "local": 2,
       "cloud": 2,
-      "cloud_fallback": 0
+      "cloud_fallback": 0,
+      "circuit_rejected": 0
     },
     "cloud_price_per_1m_usd": {
       "input": 0.0,
       "output": 0.0
+    },
+    "circuit": {
+      "state": "closed",
+      "failures": 0,
+      "trips": 0,
+      "rejected": 0,
+      "fail_threshold": 100,
+      "cooldown_s": 10.0,
+      "retry_in_s": null,
+      "last_error": null
+    },
+    "yield": {
+      "grace_s": 1.0,
+      "max_yields": 2
     }
   },
   "pass": true

@@ -1,0 +1,29 @@
+{
+  "ts": "2026-12-31 03:59:24",
+  "backend": "gpu",
+  "port": 8099,
+  "suites": {
+    "regression": {
+      "rc": 0,
+      "pass": true,
+      "startup_s": 2.41,
+      "elapsed_s": 3.9,
+      "failed_checks": []
+    },
+    "phase2": {
+      "rc": 0,
+      "pass": true,
+      "startup_s": 2.42,
+      "elapsed_s": 19.6,
+      "failed_checks": []
+    },
+    "stress": {
+      "rc": 0,
+      "pass": true,
+      "startup_s": 3.42,
+      "elapsed_s": 8.1,
+      "failed_checks": []
+    }
+  },
+  "pass": true
+}

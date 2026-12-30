@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "edge-deck"
+version = "0.6.0"
+description = "EdgeDeck: LiteRT-LM 本地多 Agent 并发推理服务层（任务池 + 分段前缀 KV 缓存 + 端云熔断协同）"
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+dependencies = ["litert-lm==0.21.0", "litert-lm-api==0.21.0"]
+
+[project.urls]
+Homepage = "https://github.com/bpdmt/EdgeDeck"
+Repository = "https://github.com/bpdmt/EdgeDeck"
+
+[tool.setuptools]
+packages = ["edge_deck"]
+
+[tool.setuptools.package-data]
+edge_deck = ["*.html"]

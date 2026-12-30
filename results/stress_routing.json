@@ -1,5 +1,5 @@
 {
-  "ts": "2026-12-30 06:17:09",
+  "ts": "2026-12-31 03:59:53",
   "checks": {
     "auto_burst_overflow": true,
     "local_burst_ok": true,
@@ -13,33 +13,33 @@
     "auto_burst_8": {
       "n": 8,
       "route": "auto",
-      "wall_s": 0.551,
+      "wall_s": 1.005,
       "errors": [],
       "providers": {
-        "local": 4,
-        "cloud": 4
+        "cloud": 4,
+        "local": 4
       },
       "ok": true
     },
     "local_burst_8": {
       "n": 8,
       "route": "local",
-      "wall_s": 1.057,
+      "wall_s": 1.132,
       "errors": [],
       "providers": {
         "local": 8
       },
       "ok": true
     },
-    "speedup_auto_vs_local": 1.92,
+    "speedup_auto_vs_local": 1.13,
     "cloud_timeout_fallback": {
-      "wall_s": 1.627,
+      "wall_s": 1.669,
       "provider": "local",
       "fallback": true,
       "chars": 15
     },
     "cloud_500_fallback": {
-      "wall_s": 0.141,
+      "wall_s": 0.182,
       "provider": "local",
       "fallback": true,
       "chars": 24
@@ -67,25 +67,41 @@
     "cloud_threshold_chars": 300,
     "cloud_fallback": true,
     "counts": {
-      "local": 3,
-      "cloud": 3,
-      "cloud_fallback": 0
+      "local": 0,
+      "cloud": 0,
+      "cloud_fallback": 0,
+      "circuit_rejected": 0
     },
     "cloud_price_per_1m_usd": {
-      "input": 1.0,
-      "output": 2.0
+      "input": 0.0,
+      "output": 0.0
+    },
+    "circuit": {
+      "state": "closed",
+      "failures": 0,
+      "trips": 0,
+      "rejected": 0,
+      "fail_threshold": 100,
+      "cooldown_s": 10.0,
+      "retry_in_s": null,
+      "last_error": null
+    },
+    "yield": {
+      "grace_s": 1.0,
+      "max_yields": 2
     }
   },
   "backend": "gpu",
   "routing_counts_after": {
-    "local": 18,
-    "cloud": 9,
-    "cloud_fallback": 3
+    "local": 15,
+    "cloud": 6,
+    "cloud_fallback": 3,
+    "circuit_rejected": 0
   },
   "pool_after": {
     "queued": 0,
     "running": 0,
-    "done": 27,
+    "done": 21,
     "error": 0,
     "cancelled": 0
   },

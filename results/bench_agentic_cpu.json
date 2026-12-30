@@ -1,0 +1,495 @@
+{
+  "ts": "2026-12-31 04:01:46",
+  "backend": "cpu",
+  "workload": {
+    "agents": 6,
+    "turns_per_agent": 2,
+    "requests": 13,
+    "waves": [
+      "planner",
+      "turn1(6 agents)",
+      "turn2(6 agents)"
+    ],
+    "system_chars": 95,
+    "tools_chars": 125,
+    "kb_chars": 713
+  },
+  "segmented": {
+    "mode": "segmented",
+    "startup_s": 1.08,
+    "wall_s": 59.698,
+    "wave_wall_s": {
+      "planner": 25.703,
+      "turn1": 16.298,
+      "turn2": 17.697
+    },
+    "n": 13,
+    "ok": 13,
+    "errors": [],
+    "sum_prefix_prefill_s": 5.777,
+    "levels": {
+      "miss": 1,
+      "partial": 12
+    },
+    "prefix_cache": {
+      "hits": 0,
+      "misses": 13,
+      "partial_hits": 12,
+      "dedup_waits": 0,
+      "entries": 8,
+      "max_entries": 8
+    },
+    "latency": {
+      "n": 13,
+      "queue_wait_ms": {
+        "p50": 4709.0,
+        "p95": 13478.8,
+        "max": 13879.0
+      },
+      "ttft_ms": {
+        "p50": 0.0,
+        "p95": 0.0,
+        "max": 0.0
+      },
+      "infer_ms": {
+        "p50": 2807.0,
+        "p95": 12944.2,
+        "max": 25681.0
+      },
+      "total_ms": {
+        "p50": 9683.0,
+        "p95": 20871.4,
+        "max": 25681.0
+      }
+    },
+    "tokens": {
+      "prompt": 9282,
+      "completion": 906,
+      "cloud_cost_usd": 0.0
+    },
+    "per_request": [
+      {
+        "wave": "planner",
+        "id": "t0001",
+        "agent": "planner",
+        "status": "done",
+        "prefix_cache_level": "miss",
+        "prefix_segments_matched": 0,
+        "prefix_segments_total": 3,
+        "prefix_prefill_s": 1.943,
+        "queue_wait_s": 0.0,
+        "runtime_s": 25.681,
+        "total_s": 25.681,
+        "answer_chars": 777
+      },
+      {
+        "wave": "turn1",
+        "id": "t0002",
+        "agent": "retriever-r1",
+        "status": "done",
+        "prefix_cache_level": "partial",
+        "prefix_segments_matched": 3,
+        "prefix_segments_total": 4,
+        "prefix_prefill_s": 0.279,
+        "queue_wait_s": 0.0,
+        "runtime_s": 1.872,
+        "total_s": 1.871,
+        "answer_chars": 21
+      },
+      {
+        "wave": "turn1",
+        "id": "t0003",
+        "agent": "triager-r1",
+        "status": "done",
+        "prefix_cache_level": "partial",
+        "prefix_segments_matched": 3,
+        "prefix_segments_total": 4,
+        "prefix_prefill_s": 0.296,
+        "queue_wait_s": 1.871,
+        "runtime_s": 2.841,
+        "total_s": 4.712,
+        "answer_chars": 56
+      },
+      {
+        "wave": "turn1",
+        "id": "t0004",
+        "agent": "change-r1",
+        "status": "done",
+        "prefix_cache_level": "partial",
+        "prefix_segments_matched": 3,
+        "prefix_segments_total": 4,
+        "prefix_prefill_s": 0.375,
+        "queue_wait_s": 4.709,
+        "runtime_s": 3.483,
+        "total_s": 8.192,
+        "answer_chars": 68
+      },
+      {
+        "wave": "turn1",
+        "id": "t0005",
+        "agent": "dba-r1",
+        "status": "done",
+        "prefix_cache_level": "partial",
+        "prefix_segments_matched": 3,
+        "prefix_segments_total": 4,
+        "prefix_prefill_s": 0.348,
+        "queue_wait_s": 8.19,
+        "runtime_s": 2.313,
+        "total_s": 10.503,
+        "answer_chars": 50
+      },
+      {
+        "wave": "turn1",
+        "id": "t0006",
+        "agent": "ticket-r1",
+        "status": "done",
+        "prefix_cache_level": "partial",
+        "prefix_segments_matched": 3,
+        "prefix_segments_total": 4,
+        "prefix_prefill_s": 0.284,
+        "queue_wait_s": 10.502,
+        "runtime_s": 3.379,
+        "total_s": 13.88,
+        "answer_chars": 73
+      },
+      {
+        "wave": "turn1",
+        "id": "t0007",
+        "agent": "handover-r1",
+        "status": "done",
+        "prefix_cache_level": "partial",
+        "prefix_segments_matched": 3,
+        "prefix_segments_total": 4,
+        "prefix_prefill_s": 0.305,
+        "queue_wait_s": 13.879,
+        "runtime_s": 2.362,
+        "total_s": 16.24,
+        "answer_chars": 40
+      },
+      {
+        "wave": "turn2",
+        "id": "t0008",
+        "agent": "retriever-r2",
+        "status": "done",
+        "prefix_cache_level": "partial",
+        "prefix_segments_matched": 4,
+        "prefix_segments_total": 5,
+        "prefix_prefill_s": 0.369,
+        "queue_wait_s": 0.0,
+        "runtime_s": 2.363,
+        "total_s": 2.363,
+        "answer_chars": 31
+      },
+      {
+        "wave": "turn2",
+        "id": "t0009",
+        "agent": "triager-r2",
+        "status": "done",
+        "prefix_cache_level": "partial",
+        "prefix_segments_matched": 4,
+        "prefix_segments_total": 5,
+        "prefix_prefill_s": 0.342,
+        "queue_wait_s": 2.362,
+        "runtime_s": 2.332,
+        "total_s": 4.693,
+        "answer_chars": 37
+      },
+      {
+        "wave": "turn2",
+        "id": "t0010",
+        "agent": "change-r2",
+        "status": "done",
+        "prefix_cache_level": "partial",
+        "prefix_segments_matched": 3,
+        "prefix_segments_total": 5,
+        "prefix_prefill_s": 0.3,
+        "queue_wait_s": 4.689,
+        "runtime_s": 2.808,
+        "total_s": 7.496,
+        "answer_chars": 60
+      },
+      {
+        "wave": "turn2",
+        "id": "t0011",
+        "agent": "dba-r2",
+        "status": "done",
+        "prefix_cache_level": "partial",
+        "prefix_segments_matched": 3,
+        "prefix_segments_total": 5,
+        "prefix_prefill_s": 0.298,
+        "queue_wait_s": 7.495,
+        "runtime_s": 2.189,
+        "total_s": 9.683,
+        "answer_chars": 48
+      },
+      {
+        "wave": "turn2",
+        "id": "t0012",
+        "agent": "ticket-r2",
+        "status": "done",
+        "prefix_cache_level": "partial",
+        "prefix_segments_matched": 3,
+        "prefix_segments_total": 5,
+        "prefix_prefill_s": 0.293,
+        "queue_wait_s": 9.682,
+        "runtime_s": 3.532,
+        "total_s": 13.213,
+        "answer_chars": 72
+      },
+      {
+        "wave": "turn2",
+        "id": "t0013",
+        "agent": "handover-r2",
+        "status": "done",
+        "prefix_cache_level": "partial",
+        "prefix_segments_matched": 3,
+        "prefix_segments_total": 5,
+        "prefix_prefill_s": 0.345,
+        "queue_wait_s": 13.212,
+        "runtime_s": 4.453,
+        "total_s": 17.665,
+        "answer_chars": 103
+      }
+    ]
+  },
+  "whole": {
+    "mode": "whole",
+    "startup_s": 1.03,
+    "wall_s": 71.784,
+    "wave_wall_s": {
+      "planner": 26.607,
+      "turn1": 22.504,
+      "turn2": 22.672
+    },
+    "n": 13,
+    "ok": 13,
+    "errors": [],
+    "sum_prefix_prefill_s": 22.304,
+    "levels": {
+      "miss": 13
+    },
+    "prefix_cache": {
+      "hits": 0,
+      "misses": 13,
+      "partial_hits": 0,
+      "dedup_waits": 0,
+      "entries": 8,
+      "max_entries": 8
+    },
+    "latency": {
+      "n": 13,
+      "queue_wait_ms": {
+        "p50": 7106.0,
+        "p95": 18297.0,
+        "max": 18795.0
+      },
+      "ttft_ms": {
+        "p50": 0.0,
+        "p95": 0.0,
+        "max": 0.0
+      },
+      "infer_ms": {
+        "p50": 3620.0,
+        "p95": 13392.0,
+        "max": 26523.0
+      },
+      "total_ms": {
+        "p50": 13964.0,
+        "p95": 24172.0,
+        "max": 26524.0
+      }
+    },
+    "tokens": {
+      "prompt": 9282,
+      "completion": 814,
+      "cloud_cost_usd": 0.0
+    },
+    "per_request": [
+      {
+        "wave": "planner",
+        "id": "t0001",
+        "agent": "planner",
+        "status": "done",
+        "prefix_cache_level": "miss",
+        "prefix_segments_matched": 0,
+        "prefix_segments_total": 1,
+        "prefix_prefill_s": 1.7,
+        "queue_wait_s": 0.0,
+        "runtime_s": 26.524,
+        "total_s": 26.524,
+        "answer_chars": 777
+      },
+      {
+        "wave": "turn1",
+        "id": "t0002",
+        "agent": "retriever-r1",
+        "status": "done",
+        "prefix_cache_level": "miss",
+        "prefix_segments_matched": 0,
+        "prefix_segments_total": 1,
+        "prefix_prefill_s": 1.873,
+        "queue_wait_s": 0.0,
+        "runtime_s": 3.425,
+        "total_s": 3.424,
+        "answer_chars": 21
+      },
+      {
+        "wave": "turn1",
+        "id": "t0003",
+        "agent": "triager-r1",
+        "status": "done",
+        "prefix_cache_level": "miss",
+        "prefix_segments_matched": 0,
+        "prefix_segments_total": 1,
+        "prefix_prefill_s": 1.711,
+        "queue_wait_s": 3.401,
+        "runtime_s": 3.493,
+        "total_s": 6.894,
+        "answer_chars": 41
+      },
+      {
+        "wave": "turn1",
+        "id": "t0004",
+        "agent": "change-r1",
+        "status": "done",
+        "prefix_cache_level": "miss",
+        "prefix_segments_matched": 0,
+        "prefix_segments_total": 1,
+        "prefix_prefill_s": 1.656,
+        "queue_wait_s": 6.892,
+        "runtime_s": 4.407,
+        "total_s": 11.299,
+        "answer_chars": 60
+      },
+      {
+        "wave": "turn1",
+        "id": "t0005",
+        "agent": "dba-r1",
+        "status": "done",
+        "prefix_cache_level": "miss",
+        "prefix_segments_matched": 0,
+        "prefix_segments_total": 1,
+        "prefix_prefill_s": 1.773,
+        "queue_wait_s": 11.298,
+        "runtime_s": 3.362,
+        "total_s": 14.659,
+        "answer_chars": 33
+      },
+      {
+        "wave": "turn1",
+        "id": "t0006",
+        "agent": "ticket-r1",
+        "status": "done",
+        "prefix_cache_level": "miss",
+        "prefix_segments_matched": 0,
+        "prefix_segments_total": 1,
+        "prefix_prefill_s": 1.693,
+        "queue_wait_s": 14.658,
+        "runtime_s": 4.139,
+        "total_s": 18.795,
+        "answer_chars": 48
+      },
+      {
+        "wave": "turn1",
+        "id": "t0007",
+        "agent": "handover-r1",
+        "status": "done",
+        "prefix_cache_level": "miss",
+        "prefix_segments_matched": 0,
+        "prefix_segments_total": 1,
+        "prefix_prefill_s": 1.733,
+        "queue_wait_s": 18.795,
+        "runtime_s": 3.62,
+        "total_s": 22.416,
+        "answer_chars": 41
+      },
+      {
+        "wave": "turn2",
+        "id": "t0008",
+        "agent": "retriever-r2",
+        "status": "done",
+        "prefix_cache_level": "miss",
+        "prefix_segments_matched": 0,
+        "prefix_segments_total": 1,
+        "prefix_prefill_s": 1.607,
+        "queue_wait_s": 0.0,
+        "runtime_s": 3.282,
+        "total_s": 3.281,
+        "answer_chars": 36
+      },
+      {
+        "wave": "turn2",
+        "id": "t0009",
+        "agent": "triager-r2",
+        "status": "done",
+        "prefix_cache_level": "miss",
+        "prefix_segments_matched": 0,
+        "prefix_segments_total": 1,
+        "prefix_prefill_s": 1.682,
+        "queue_wait_s": 3.281,
+        "runtime_s": 3.847,
+        "total_s": 7.128,
+        "answer_chars": 49
+      },
+      {
+        "wave": "turn2",
+        "id": "t0010",
+        "agent": "change-r2",
+        "status": "done",
+        "prefix_cache_level": "miss",
+        "prefix_segments_matched": 0,
+        "prefix_segments_total": 1,
+        "prefix_prefill_s": 1.65,
+        "queue_wait_s": 7.106,
+        "runtime_s": 3.365,
+        "total_s": 10.471,
+        "answer_chars": 34
+      },
+      {
+        "wave": "turn2",
+        "id": "t0011",
+        "agent": "dba-r2",
+        "status": "done",
+        "prefix_cache_level": "miss",
+        "prefix_segments_matched": 0,
+        "prefix_segments_total": 1,
+        "prefix_prefill_s": 1.817,
+        "queue_wait_s": 10.469,
+        "runtime_s": 3.494,
+        "total_s": 13.964,
+        "answer_chars": 37
+      },
+      {
+        "wave": "turn2",
+        "id": "t0012",
+        "agent": "ticket-r2",
+        "status": "done",
+        "prefix_cache_level": "miss",
+        "prefix_segments_matched": 0,
+        "prefix_segments_total": 1,
+        "prefix_prefill_s": 1.721,
+        "queue_wait_s": 13.95,
+        "runtime_s": 4.016,
+        "total_s": 17.965,
+        "answer_chars": 47
+      },
+      {
+        "wave": "turn2",
+        "id": "t0013",
+        "agent": "handover-r2",
+        "status": "done",
+        "prefix_cache_level": "miss",
+        "prefix_segments_matched": 0,
+        "prefix_segments_total": 1,
+        "prefix_prefill_s": 1.688,
+        "queue_wait_s": 17.965,
+        "runtime_s": 4.638,
+        "total_s": 22.604,
+        "answer_chars": 66
+      }
+    ]
+  },
+  "speedup_wall": 1.2,
+  "prefill_saved_ratio": 0.741,
+  "pass": true
+}

@@ -9,10 +9,11 @@
 | 题目要求 | EdgeDeck 现状 | 证据 |
 |---|---|---|
 | 本地服务层 | 标准库 HTTP 服务（OpenAI 兼容 + 原生 API + SSE 流式） | `edge_deck/server.py` |
-| 连续批处理 / 多子 Agent 并发 | 优先级任务池（小顶堆）+ worker 并发队列 + 每 Agent 统计；实测 LiteRT-LM 原生串行（含内置 serve），服务层用队列+前缀缓存+云端溢出补 | `tasks/task_pool.json` T5/T10/T13 |
-| 共享前缀 KV 缓存 | system 前缀 SHA256 → 已 prefill 母本 Session（LRU）；命中后 clone 复用 KV | `PrefixKVCache`；benchmark 见下 |
-| 端云混合路由 | `auto/local/cloud`；长上下文（≥300 字）→ 云端、本地排队 ≥2 → 立即溢出云端（独立线程）、失败自动回退本地；云端支持 SSE 流式转发 | `scripts/test_routing.py`、`scripts/test_overflow.py` |
-| 可复现 Agentic 评测基准 | 长前缀值班手册 QA + 多任务队列跑分 + E2B/E4B 质量对照 | `scripts/bench_pool.py`、`scripts/eval_quality.py` |
+| 连续批处理 / 多子 Agent 并发 | 优先级任务池（小顶堆）+ worker 并发队列 + 每 Agent 统计；运行中任务可 `Session.cancel_process()` 中止，流式长任务在高优先级排队时让出重排；实测 LiteRT-LM 原生串行（含内置 serve），服务层用队列+前缀缓存+云端溢出补 | `tasks/task_pool.json` T5/T10/T13/T26 |
+| 共享前缀 KV 缓存 | 分段最长前缀缓存：`prefixes=[system, tools, kb, ...]` 按最长已缓存累积前缀命中，只 prefill 剩余分段（full / partial k/n / miss）；system 整段 SHA256 → 母本 Session（LRU）命中后 clone 复用 KV | `PrefixKVCache`；benchmark 见下 |
+| 端云混合路由 | `auto/local/cloud`；长上下文（≥300 字）→ 云端、本地排队 ≥2 → 立即溢出云端（独立线程）、失败自动回退本地；云端 SSE 流式转发；**熔断退避**（连续失败开闸→冷却半开探测→恢复）、云端真实 usage 与费用估算 | `scripts/test_routing.py`、`scripts/test_overflow.py`、`scripts/test_phase2.py` |
+| 可复现 Agentic 评测基准 | Agentic 多轮多子 Agent 基准（planner + 6 子 Agent × 2 轮，分段 vs 整段对照）+ 长前缀值班手册 QA + 多任务队列跑分 + E2B/E4B 质量对照 | `scripts/bench_agentic.py`、`scripts/bench_pool.py`、`scripts/eval_quality.py` |
+| 可观测与复现 | `/api/stats.latency` p50/p95/max（local/cloud × queue/ttft/infer/total）、控制台面板；`scripts/run_all.py` 一键跑 regression + phase2 + stress；魔搭创空间 Demo 素材 `space/` | `results/run_all.json`、`results/phase2_features.json` |
 
 ## 二、关键实测数据（2026-12-30，Windows 11 / RTX 5060 Ti 16GB / Python 3.12）
 
@@ -29,6 +30,16 @@
 - **干净克隆复现（T20）**：GitHub clone → uv venv → 装依赖 → 起服务 3.23s 就绪，`/api/chat` local 回答 0.379s，pass=true
 - **多 worker 并发（T21）**：前缀缓存 singleflight 合并并发 miss；`EDGE_WORKERS=1/2/4` 在 4 条同前缀任务下 GPU 墙钟 2.094/1.794/1.883s → 默认 GPU=2（-14%）
 - **token 用量与费用（T22）**：`/v1/chat/completions` 返回真实 usage（本地 tokenizer 统计），云端可按单价估算 `estimated_cost_usd`
+
+**赛期预备增强（v0.6，2026-12-31，`results/phase2_features.json` 24 项全 PASS）**
+
+- **分段最长前缀缓存（T24）**：`[S]` 冷启动 prefill 0.252s → `[S,T]` 命中 1/2 段 0.089s → `[S,T,KB]` 命中 2/3 段 0.161s → 同前缀 3/3 整段命中 0.0s；前缀分叉（只共享 S）仍命中 1/2 段 0.033s
+- **云端熔断退避（T25）**：连续 2 次云端 500 开闸（trips=1），开闸期 auto 长请求直接本地、显式 cloud 返回 `circuit_open` 回退；冷却 3s 后探测成功自动恢复 closed
+- **运行中取消 / 长任务让出（T26）**：`Session.cancel_process()` 中断运行中 decode，取消到终态 0.055s；流式长任务在更高优先级排队时让出重排 1 次，高优先任务 0.341s 先完成，长任务随后完整产出 1772 字
+- **p50/p95 观测（T27）**：`/api/stats.latency` 给出 local/cloud × queue_wait/ttft/infer/total 的 p50/p95/max
+- **云端真实 usage（T28）**：优先采用云端响应 usage（含流式），12+8 tokens 按 $2/$8 估算 8.8e-5 USD
+- **Agentic 多轮基准（T29）**：13 请求（planner + 6 子 Agent × 2 轮）CPU 分段 59.70s / prefill 合计 5.78s / p50 9.68s vs 整段 71.78s / 22.30s / 13.96s → 端到端 1.20×、前缀 prefill −74.1%；GPU 端到端 0.98–1.08×（GPU prefill 本就 0.03–0.15s，瓶颈在 decode）
+- **一键复现（T30）**：`scripts/run_all.py` 自动拉起 mock 云端+服务跑 regression/phase2/stress，三套全 PASS（`results/run_all.json`）
 
 ## 三、复现步骤
 

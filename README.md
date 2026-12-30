@@ -191,10 +191,77 @@ mock 云端新增 `[SLOW]`（睡 5s）与 `[FAIL]`（返回 500）注入；服�
 - 实测示例：本地问答 usage 18+18=36 tokens；云端长上下文 332+35=367 tokens，按 $1/$2 估算 0.000402 美元
 - 回归已加入 `usage_tokens`、`openai_usage_tokens` 两项检查；默认 2 workers 下 `run_regression.py` 与 `stress_routing.py` 仍全 PASS
 
+## v0.6 赛期预备：P1/P2 优化落地（T24–T31，2026-12-31）
+
+新增验收脚本 `scripts/test_phase2.py`（24 项检查，结果 `results/phase2_features.json`，全 PASS）与一键复现 `scripts/run_all.py`（自动拉起 mock 云端 + 服务，依次跑 regression / phase2 / stress，结果 `results/run_all.json`，本次三套全 PASS）。
+
+### T24 分段最长前缀缓存（system / tools / KB 多段）
+
+- 请求参数 `prefixes: [system, tools, kb, ...]`（`/api/tasks`、`/api/chat`、`/api/chat/stream`、`/v1/chat/completions` 均支持），服务端按「最长已缓存累积前缀」命中，只 prefill 剩余分段；结果字段：`prefix_cache_level` = `full` / `partial` / `miss`、`prefix_segments_matched`、`prefix_segments_total`、`prefix_prefill_s`；`/api/stats.prefix_cache.partial_hits` 累计部分命中次数
+- GPU 实测（每段 system≈30 字 / tools≈50 字 / KB≈230 字）：
+
+| 请求 | 命中级别 | 复用段 | prefix_prefill_s |
+|---|---|---|---|
+| `[S]` 冷启动 | miss | 0/1 | 0.252 |
+| `[S, T]` | partial | 1/2 | 0.089 |
+| `[S, T, KB]` | partial | 2/3 | 0.161 |
+| `[S, T, KB]` 再来一次 | **full** | 3/3 | **0.0** |
+| `[S, 其它工具]` 分叉 | partial | 1/2 | 0.033 |
+
+### T25 云端熔断退避
+
+- `CircuitBreaker`：closed →（连续失败 `EDGE_CB_FAIL_THRESHOLD` 次）open →（冷却 `EDGE_CB_COOLDOWN_S`）half_open 单探测 → 成功 closed / 失败重新 open；`/api/stats.routing.circuit` 暴露 state / failures / trips / rejected / retry_in_s
+- 实测（阈值 2、冷却 3s）：连续 2 次云端 500 → `open`（trips=1）；开闸期间 **auto 长上下文请求直接走本地**（route=local、fallback=false，不再打云端）；显式 `route=cloud` 返回 `fallback_reason=circuit_open` 且 `circuit_rejected+1`；冷却 3.4s 后探测请求成功 → `closed`
+
+### T26 运行中任务取消 + 长任务让出
+
+- `POST /api/tasks/<id>/cancel` 对 running 任务生效：置 `cancel_requested` 并调用 `Session.cancel_process()` 中断 decode（流式/阻塞均验证可中断，取消开销约 3–6ms）；实测取消到终态 **0.055s**，状态 `cancelled`
+- 让出：流式任务运行超过 `EDGE_YIELD_GRACE_S`（默认 1.0s）且任务堆里存在更高优先级等待任务时，中止当前 decode 并回到排队堆（`EDGE_YIELD_MAX` 默认 2 次，防止饿死）；实测低优先长文任务让出 1 次（`yields=1`），高优先任务 0.341s 先完成，长任务随后完整产出（1772 字）
+
+### T27 p50/p95 延迟观测
+
+- `/api/stats.latency.<local|cloud>` 给出 `queue_wait_ms / ttft_ms / infer_ms / total_ms` 的 p50 / p95 / max（最近 500 条样本）；控制台资源面板同步显示 p50/p95、云端熔断状态、分段命中数
+
+### T28 云端真实 usage 与请求透传
+
+- 优先采用云端响应里的真实 usage（`usage_source=cloud_reported`，流式通过 `stream_options.include_usage` 取末块 usage），没有才回退本地 tokenizer；费用估算 `estimated_cost_usd` 按 `EDGE_CLOUD_PRICE_IN/OUT` 计算（实测 12+8 tokens 按 $2/$8 → 8.8e-5 USD）
+- 透传：`EDGE_CLOUD_MAX_TOKENS`、`EDGE_CLOUD_TEMPERATURE`、`EDGE_CLOUD_HEADERS`（JSON 额外请求头）；`/v1/chat/completions` 的 `usage` 同步透出云端真实 usage
+
+### T29 Agentic 多轮评测基准（`scripts/bench_agentic.py`）
+
+主 Agent 规划 1 次 + 6 个子 Agent（检索/定级/变更/DBA/工单/交接）× 2 轮 = 13 请求（system 95 字 + tools 125 字 + KB 713 字），对比「分段最长前缀缓存」与「整段前缀不做分段」：
+
+| 后端 | 模式 | 墙钟(s) | 前缀 prefill 合计(s) | 命中级别 | p50 / p95 (ms) |
+|---|---|---|---|---|---|
+| CPU | 分段（`prefixes`） | **59.698** | **5.777** | miss 1 / partial 12 | 9683 / 20871 |
+| CPU | 整段（单字符串） | 71.784 | 22.304 | miss 13 | 13964 / 24172 |
+| GPU | 分段 | 8.08–8.72 | 2.25–2.69 | miss 1 / partial 12 | 1864–1868 / 2711–2878 |
+| GPU | 整段 | 8.58–8.72 | 1.36–1.58 | miss 13 | 1584–1593 / 3290 |
+
+- CPU：端到端 **1.20×** 提速，前缀 prefill 总量 **−74.1%**，p50 9.68s（分段）vs 13.96s（整段）
+- GPU：端到端 0.98–1.08×（差异在噪声内）——GPU 单次 prefill 本就仅 0.03–0.15s，瓶颈在 decode；收益主要体现在 CPU/受限设备与长 KB 场景
+- 结果：`results/bench_agentic_cpu.json`、`results/bench_agentic_gpu.json`
+
+### T30 一键复现（`scripts/run_all.py`）
+
+```powershell
+.venv\Scripts\python.exe scripts\run_all.py --backend gpu        # 默认三套：regression + phase2 + stress
+.venv\Scripts\python.exe scripts\run_all.py --suites phase2      # 只跑新特性
+```
+
+每个 suite 用独立 env 拉起/关闭服务与 mock 云端，输出 `results/run_all.json`（本次：regression/phase2/stress 全 pass）。
+
+### T31 魔搭创空间 Demo 素材（待部署）
+
+- `space/app.py`（Gradio：任务池、分段前缀、取消/中止、流式对话、p50/p95 观测面板）+ `space/requirements.txt` + `space/README.md`（部署步骤）
+- 根目录新增 `pyproject.toml`（`edge-deck` 可 `pip install`，创空间 requirements 直接引用 GitHub）
+- 部署需用户魔搭账号创建创空间并推送，详见 `space/README.md`
+
 ## 下一步
 
-1. 正式提交报名表（T15，pending_user，截止 2027-01-10 18:00）
-2. 魔搭侧镜像仓库 + 与 GitHub 互附链接（T17，pending_user，需 `MODELSCOPE_API_TOKEN`）
-3. 赛期开发：把 `EDGE_WORKERS>1` 多 Session 并发做成可配置并补延迟权衡数据；接入真实云端 API 做路由策略评估
+1. 等官方初筛通知（预计 2027-01 中下旬）；通过后进课题攻坚群，与 Mentor 对齐验收口径
+2. 用户魔搭账号创建创空间 → 推送 `space/` 部署 T31 Demo（答辩必需）
+3. 接入真实云端 API 做端云路由实测（替换 mock，验证熔断/费用估算在真实服务上的表现）
+4. 赛期继续：真实多轮工具调用 Agentic 评测、抢占/公平调度参数调优、演示视频
 
 （详细提案见 `../魔搭2027-报名选题理由与初步提案.md`；参赛说明见 `SUBMISSION.md`）

@@ -13,3 +13,7 @@ __pycache__/
 *.log
 edge_deck/*.log
 edge_deck/*.err.log
+
+# 创空间本地缓存与独立环境
+space/models/
+.venv-space/
