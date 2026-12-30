@@ -184,7 +184,7 @@
     },
     {
       "id": "T31",
-      "title": "魔搭创空间 Demo 素材：space/app.py(Gradio)+requirements+README，pyproject.toml 可 pip 安装；部署待用户魔搭账号",
+      "title": "魔搭创空间 Demo 已部署上线 https://www.modelscope.cn/studios/bpdmtcc/EdgeDeck （Gradio 4.31.3 + 免费 CPU 2v/8G；钉 huggingface_hub==0.25.2；实测 miss 2.99s→full 1.99s）",
       "status": "done",
       "priority": 2
     }

@@ -1,5 +1,7 @@
 # 魔搭创空间（Gradio SDK）依赖
+# 注：创空间 gradio SDK 固定 4.31.3，需把 huggingface_hub 钉在 0.25.x（新版已移除 HfFolder，gradio 4.31 会 ImportError）
 edge-deck @ git+https://github.com/bpdmt/EdgeDeck
 gradio>=4.44
 litert-lm==0.21.0
 litert-lm-api==0.21.0
+huggingface_hub==0.25.2

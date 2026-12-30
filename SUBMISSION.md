@@ -40,6 +40,7 @@
 - **云端真实 usage（T28）**：优先采用云端响应 usage（含流式），12+8 tokens 按 $2/$8 估算 8.8e-5 USD
 - **Agentic 多轮基准（T29）**：13 请求（planner + 6 子 Agent × 2 轮）CPU 分段 59.70s / prefill 合计 5.78s / p50 9.68s vs 整段 71.78s / 22.30s / 13.96s → 端到端 1.20×、前缀 prefill −74.1%；GPU 端到端 0.98–1.08×（GPU prefill 本就 0.03–0.15s，瓶颈在 decode）
 - **一键复现（T30）**：`scripts/run_all.py` 自动拉起 mock 云端+服务跑 regression/phase2/stress，三套全 PASS（`results/run_all.json`）
+- **魔搭创空间 Demo（T31，已上线）**：https://www.modelscope.cn/studios/bpdmtcc/EdgeDeck （直链 https://bpdmtcc-edgedeck.ms.show ），免费 CPU 实例 1 分钟内就绪；实测 2 条同前缀任务：t0001 miss 推理 2.99s → t0002 full 命中 1.99s
 
 ## 三、复现步骤
 

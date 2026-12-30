@@ -1,6 +1,6 @@
 # EdgeDeck · 魔搭 AI 公开赛 2027 课题 7.2 预研
 
-> GitHub：https://github.com/bpdmt/EdgeDeck ｜ 魔搭：https://modelscope.cn/models/bpdmtcc/EdgeDeck
+> GitHub：https://github.com/bpdmt/EdgeDeck ｜ 魔搭镜像：https://modelscope.cn/models/bpdmtcc/EdgeDeck ｜ 创空间 Demo：https://www.modelscope.cn/studios/bpdmtcc/EdgeDeck （直链 https://bpdmtcc-edgedeck.ms.show ）
 
 课题：**7.2 面向 AI 桌面的 LiteRT 多 Agent 并发推理服务与端云协同**
 目标：在 LiteRT-LM 之上构建本地服务层（连续批处理、多子 Agent 并发、共享前缀 KV 缓存、端云混合路由）+ 可复现的 Agentic 评测基准。
@@ -251,17 +251,18 @@ mock 云端新增 `[SLOW]`（睡 5s）与 `[FAIL]`（返回 500）注入；服�
 
 每个 suite 用独立 env 拉起/关闭服务与 mock 云端，输出 `results/run_all.json`（本次：regression/phase2/stress 全 pass）。
 
-### T31 魔搭创空间 Demo 素材（待部署）
+### T31 魔搭创空间 Demo（已部署上线）
 
-- `space/app.py`（Gradio：任务池、分段前缀、取消/中止、流式对话、p50/p95 观测面板）+ `space/requirements.txt` + `space/README.md`（部署步骤）
-- 根目录新增 `pyproject.toml`（`edge-deck` 可 `pip install`，创空间 requirements 直接引用 GitHub）
-- 部署需用户魔搭账号创建创空间并推送，详见 `space/README.md`
+- 创空间：**https://www.modelscope.cn/studios/bpdmtcc/EdgeDeck**（独立直链 https://bpdmtcc-edgedeck.ms.show ），Gradio SDK 4.31.3，免费 CPU 实例 `platform/2v-cpu-8g-mem`
+- 仓库内素材：`space/app.py`（Gradio：任务池、分段前缀、取消/中止、流式对话、p50/p95 观测面板）+ `space/requirements.txt` + `space/README.md`（部署与踩坑记录）；根目录 `pyproject.toml` 使 `edge-deck` 可 `pip install`
+- 创空间仓库实际结构：`app.py` + 内置 `edge_deck/` + `requirements.txt`（`litert-lm==0.21.0`、`litert-lm-api==0.21.0`、`huggingface_hub==0.25.2`）+ `README.md`
+- 实测（经 Gradio API 调用）：启动约 1 分钟内在状态栏显示「EdgeDeck 就绪」；提交 2 条同前缀任务 → t0001 `miss` 推理 2.99s，t0002 `full` 整段命中推理 1.99s，均返回中文回答
+- 踩坑：创空间 gradio 4.31.3 需钉 `huggingface_hub==0.25.2`（新版移除 `HfFolder` 导致 ImportError）；创空间 git push 需 `https://oauth2:<token>@www.modelscope.cn/studios/<owner>/<name>.git`
 
 ## 下一步
 
 1. 等官方初筛通知（预计 2027-01 中下旬）；通过后进课题攻坚群，与 Mentor 对齐验收口径
-2. 用户魔搭账号创建创空间 → 推送 `space/` 部署 T31 Demo（答辩必需）
-3. 接入真实云端 API 做端云路由实测（替换 mock，验证熔断/费用估算在真实服务上的表现）
-4. 赛期继续：真实多轮工具调用 Agentic 评测、抢占/公平调度参数调优、演示视频
+2. 接入真实云端 API 做端云路由实测（替换 mock，验证熔断/费用估算在真实服务上的表现）
+3. 赛期继续：真实多轮工具调用 Agentic 评测、抢占/公平调度参数调优、演示视频；创空间按需升级 GPU 规格或扩充页面功能
 
 （详细提案见 `../魔搭2027-报名选题理由与初步提案.md`；参赛说明见 `SUBMISSION.md`）

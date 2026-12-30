@@ -1,4 +1,13 @@
-# EdgeDeck 魔搭创空间 Demo（T31 素材，待部署）
+# EdgeDeck 魔搭创空间 Demo
+
+**已部署上线**：https://www.modelscope.cn/studios/bpdmtcc/EdgeDeck （独立访问地址 https://bpdmtcc-edgedeck.ms.show ）
+
+- 创空间仓库：`https://www.modelscope.cn/studios/bpdmtcc/EdgeDeck.git`（master）
+- 实际部署的仓库根目录：`app.py` + 内置 `edge_deck/`（server.py、index.html）+ `requirements.txt` + `README.md`
+- `requirements.txt`（创空间侧）：`litert-lm==0.21.0`、`litert-lm-api==0.21.0`、`huggingface_hub==0.25.2`
+  - **踩坑记录**：创空间 gradio SDK 固定 4.31.3，若不钉 `huggingface_hub==0.25.2`，运行时会因 `from huggingface_hub import HfFolder` 失败（新版已移除 HfFolder）
+  - 第二次踩坑：创空间 git push 需用 `https://oauth2:<token>@www.modelscope.cn/studios/<owner>/<name>.git`，用 `<用户名>:<token>` 会 403
+- 免费 CPU 实例（platform/2v-cpu-8g-mem，2 vCPU / 8GB）实测：首次加载约 1 分钟内就绪；2 条同前缀任务中第 1 条 `miss` 推理 2.99s，第 2 条 `full` 命中推理 1.99s（经 Gradio API 实测）
 
 `space/app.py` 是一个 Gradio 应用：在创空间容器内自动拉起 EdgeDeck 服务（CPU 后端，127.0.0.1:8099），
 首次启动时从魔搭下载 `gemma-4-E2B-it.litertlm`（约 2.4GB）到 `models/`，之后复用缓存。
@@ -10,19 +19,15 @@
 4. **流式对话**：SSE 看 TTFT 与前缀复用；
 5. **观测面板**：local/cloud 的 p50/p95/max 延迟分位数（T27）。
 
-## 部署步骤（需用户本人魔搭账号）
+## 部署步骤（已执行，留作复现记录；需用户本人魔搭账号）
 
-1. 魔搭控制台 → 创空间 → 新建创空间（名称如 `EdgeDeck`，SDK 选 **Gradio**，可见性公开/私有自选）；
-2. 把本目录 `space/` 下的 `app.py`、`requirements.txt` 推到创空间仓库根目录（创空间仓库根需有 `app.py`）：
-   ```bash
-   git clone https://www.modelscope.cn/studios/<用户名>/EdgeDeck.git
-   cp space/app.py space/requirements.txt <创空间仓库>/
-   cd <创空间仓库> && git add . && git commit -m "EdgeDeck space demo" && git push
-   ```
-3. 创空间构建完成后打开页面，等状态栏显示「EdgeDeck 就绪」（CPU 首次加载模型约需数十秒）。
+1. 创建创空间：`modelscope create bpdmtcc/EdgeDeck --repo-type studio --sdk-type gradio --sdk-version 4.31.3 --hardware platform/2v-cpu-8g-mem --visibility public`；
+2. 创空间仓库根目录放 `app.py` + `edge_deck/` + `requirements.txt`（见上），`git push https://oauth2:<token>@www.modelscope.cn/studios/bpdmtcc/EdgeDeck.git master:master`；
+3. `modelscope studio deploy bpdmtcc/EdgeDeck` 触发构建（约 1–2 分钟），`modelscope studio logs bpdmtcc/EdgeDeck --type build|run` 看日志；
+4. 打开页面，状态栏显示「EdgeDeck 就绪」即部署成功。
 
-> 备注：免费 CPU 创空间可跑通 E2B 模型但延迟较高（实测 CPU 单题约 2.6s，GPU 约 0.35s）；
-> 答辩演示若要求低延迟，可换 GPU 规格创空间，或本地启动 EdgeDeck 后设置 `EDGE_EXTERNAL=1 EDGE_DECK_URL=<服务地址>` 复用外部服务。
+> 备注：免费 CPU 创空间可跑通 E2B 模型但延迟较高（实测单题 2–3s）；答辩演示若要求低延迟，可换 GPU 规格创空间，
+> 或本地启动 EdgeDeck 后设置 `EDGE_EXTERNAL=1 EDGE_DECK_URL=<服务地址>` 复用外部服务。
 
 ## 本地调试
 
