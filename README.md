@@ -1,11 +1,11 @@
-# EdgeDeck · 魔搭 AI 公开赛 2027 课题 7.2 预研
+# EdgeDeck · 魔搭 AI 公开赛 2027 课题 7.2 参考实现
 
 > GitHub：https://github.com/bpdmt/EdgeDeck ｜ 魔搭镜像：https://modelscope.cn/models/bpdmtcc/EdgeDeck ｜ 创空间 Demo：https://www.modelscope.cn/studios/bpdmtcc/EdgeDeck （直链 https://bpdmtcc-edgedeck.ms.show ）
 
 课题：**7.2 面向 AI 桌面的 LiteRT 多 Agent 并发推理服务与端云协同**
 目标：在 LiteRT-LM 之上构建本地服务层（连续批处理、多子 Agent 并发、共享前缀 KV 缓存、端云混合路由）+ 可复现的 Agentic 评测基准。
 
-## 2026-12-30 开跑状态
+## 初始构建记录（2026-12-30）
 
 - 环境：Windows 11，Python 3.12.10，uv venv `.venv`
 - 依赖：`litert-lm==0.21.0`、`litert-lm-api==0.21.0`（PyPI）
@@ -13,7 +13,7 @@
 - 冒烟：
   - CLI `litert-lm run models\gemma-4-E2B-it.litertlm --prompt "..."` 正常出中文回答（含 `17*23=391`），进程总耗时约 10.3s（含加载）
   - Python API `scripts/bench_smoke.py`：Engine 加载 0.2s；单请求 TTFT 0.34–0.40s、总耗时约 3s
-- 关键发现（待深挖）：同一 `Engine` 上两个线程各自 `create_conversation()` 并发发送时，**表现为串行**（第二个请求 TTFT 0.65→37.2s，墙钟 73s 量级），说明 Python 侧没有原生连续批处理/并发调度——这正是本课题要补的服务层缺口；同时 `send_message_stream` 返回块结构未解析出文本（`chars=0`），需进一步看 `litert_lm` 的 chunk 结构。
+- 关键发现：同一 `Engine` 上两个线程各自 `create_conversation()` 并发发送时，**表现为串行**（第二个请求 TTFT 0.65→37.2s，墙钟 73s 量级），说明 Python 侧没有原生连续批处理/并发调度——这正是本课题要补的服务层缺口；同时 `send_message_stream` 返回块结构未解析出文本（`chars=0`），需进一步看 `litert_lm` 的 chunk 结构。
 
 ## 目录
 
@@ -83,7 +83,7 @@ start-edge-deck.bat
 读法：
 - 900 字前缀在 CPU 上重算要 1.56s/条，任务池前缀缓存命中后第 2–4 条直接省掉这笔开销（前缀命中 3/4），GPU 上 prefill 降到 0.069s。
 - 4 条任务全部进池、单 worker 顺序执行，排队时间 = 前面任务推理之和；GPU 下 4 条总墙钟 2.2s，CPU 18.1s。
-- 瓶颈仍是单 worker 串行 + decode 时长波动（输出字数 34–149 不等）；下一步多 Engine 并行/更强模型验证。
+- 瓶颈仍是单 worker 串行 + decode 时长波动（输出字数 34–149 不等）；后续可探索多 Engine 并行 / 更强模型验证。
 
 ## SSE 流式输出（v0.3，已跑通）
 
@@ -191,7 +191,7 @@ mock 云端新增 `[SLOW]`（睡 5s）与 `[FAIL]`（返回 500）注入；服�
 - 实测示例：本地问答 usage 18+18=36 tokens；云端长上下文 332+35=367 tokens，按 $1/$2 估算 0.000402 美元
 - 回归已加入 `usage_tokens`、`openai_usage_tokens` 两项检查；默认 2 workers 下 `run_regression.py` 与 `stress_routing.py` 仍全 PASS
 
-## v0.6 赛期预备：P1/P2 优化落地（T24–T31，2026-12-31）
+## v0.6 优化落地（T24–T31，2026-12-31）
 
 新增验收脚本 `scripts/test_phase2.py`（24 项检查，结果 `results/phase2_features.json`，全 PASS）与一键复现 `scripts/run_all.py`（自动拉起 mock 云端 + 服务，依次跑 regression / phase2 / stress，结果 `results/run_all.json`，本次三套全 PASS）。
 
